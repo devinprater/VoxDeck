@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "recipes": [
+    {
+      "id": "ff1-pixel-remaster-sr",
+      "gameName": "FINAL FANTASY (Pixel Remaster)",
+      "steamAppId": 1173770,
+      "modName": "FFPRCore Screen Reader",
+      "loader": "MELONLOADER",
+      "loaderRepo": "LavaGang/MelonLoader",
+      "loaderAssetPattern": "MelonLoader.x64.zip",
+      "modRepo": "bladestorm360/FFPRCore-Screen-Reader",
+      "modAssetPattern": "*.zip",
+      "wineDllOverrides": "version=n,b",
+      "notes": "Unified screen reader mod for Final Fantasy I-VI Pixel Remaster via MelonLoader x64. Uses Tolk/NVDA speech bridge."
+    },
+    {
+      "id": "ff2-pixel-remaster-sr",
+      "gameName": "FINAL FANTASY II (Pixel Remaster)",
+      "steamAppId": 1173780,
+      "modName": "FFPRCore Screen Reader",
+      "loader": "MELONLOADER",
+      "loaderRepo": "LavaGang/MelonLoader",
+      "loaderAssetPattern": "MelonLoader.x64.zip",
+      "modRepo": "bladestorm360/FFPRCore-Screen-Reader",
+      "modAssetPattern": "*.zip",
+      "wineDllOverrides": "version=n,b",
+      "notes": "Unified screen reader mod for Final Fantasy I-VI Pixel Remaster via MelonLoader x64. Uses Tolk/NVDA speech bridge."
+    },
+    {
+      "id": "ff3-pixel-remaster-sr",
+      "gameName": "FINAL FANTASY III (Pixel Remaster)",
+      "steamAppId": 1173790,
+      "modName": "FFPRCore Screen Reader",
+      "loader": "MELONLOADER",
+      "loaderRepo": "LavaGang/MelonLoader",
+      "loaderAssetPattern": "MelonLoader.x64.zip",
+      "modRepo": "bladestorm360/FFPRCore-Screen-Reader",
+      "modAssetPattern": "*.zip",
+      "wineDllOverrides": "version=n,b",
+      "notes": "Unified screen reader mod for Final Fantasy I-VI Pixel Remaster via MelonLoader x64. Uses Tolk/NVDA speech bridge."
+    },
+    {
+      "id": "ff4-pixel-remaster-sr",
+      "gameName": "FINAL FANTASY IV (Pixel Remaster)",
+      "steamAppId": 1173800,
+      "modName": "FFPRCore Screen Reader",
+      "loader": "MELONLOADER",
+      "loaderRepo": "LavaGang/MelonLoader",
+      "loaderAssetPattern": "MelonLoader.x64.zip",
+      "modRepo": "bladestorm360/FFPRCore-Screen-Reader",
+      "modAssetPattern": "*.zip",
+      "wineDllOverrides": "version=n,b",
+      "notes": "Unified screen reader mod for Final Fantasy I-VI Pixel Remaster via MelonLoader x64. Uses Tolk/NVDA speech bridge."
+    },
+    {
+      "id": "ff5-pixel-remaster-sr",
+      "gameName": "FINAL FANTASY V (Pixel Remaster)",
+      "steamAppId": 1173810,
+      "modName": "FFPRCore Screen Reader",
+      "loader": "MELONLOADER",
+      "loaderRepo": "LavaGang/MelonLoader",
+      "loaderAssetPattern": "MelonLoader.x64.zip",
+      "modRepo": "bladestorm360/FFPRCore-Screen-Reader",
+      "modAssetPattern": "*.zip",
+      "wineDllOverrides": "version=n,b",
+      "notes": "Unified screen reader mod for Final Fantasy I-VI Pixel Remaster via MelonLoader x64. Uses Tolk/NVDA speech bridge."
+    },
+    {
+      "id": "ff6-pixel-remaster-sr",
+      "gameName": "FINAL FANTASY VI (Pixel Remaster)",
+      "steamAppId": 1173820,
+      "modName": "FF6 Screen Reader",
+      "loader": "MELONLOADER",
+      "loaderRepo": "LavaGang/MelonLoader",
+      "loaderAssetPattern": "MelonLoader.x64.zip",
+      "modRepo": "BlindGuyNW/FF6ScreenReader",
+      "modAssetPattern": "*.zip",
+      "wineDllOverrides": "version=n,b",
+      "notes": "Dedicated screen reader mod for Final Fantasy VI Pixel Remaster with menus, battle reading, and field pathfinding via MelonLoader x64."
+    },
+    {
+      "id": "persona-4-golden-access",
+      "gameName": "Persona 4 Golden",
+      "steamAppId": 1113000,
+      "modName": "Persona 4 Golden Access",
+      "loader": "RELOADED_II",
+      "loaderRepo": "Reloaded-Project/Reloaded-II",
+      "loaderAssetPattern": "Release.zip",
+      "modRepo": "AquaRose7/Persona-4-Golden-Access",
+      "modAssetPattern": "Persona.4.Golden.Access*.zip",
+      "wineDllOverrides": "version=n,b",
+      "notes": "Reloaded-II accessibility mod for Persona 4 Golden. Uses Prism / UIA notifications via VoxDeck's android-wine-access bridge."
+    },
+    {
+      "id": "slay-the-spire-say-the-spire",
+      "gameName": "Slay the Spire",
+      "steamAppId": 646570,
+      "modName": "Say the Spire",
+      "loader": "MODTHESPIRE",
+      "loaderRepo": "kiooeht/ModTheSpire",
+      "loaderAssetPattern": "ModTheSpire.zip",
+      "extraRepos": [
+        {
+          "repo": "daviscook477/BaseMod",
+          "assetPattern": "BaseMod.jar"
+        }
+      ],
+      "modRepo": "bradjrenshaw/say-the-spire",
+      "modAssetPattern": "*.zip",
+      "wineDllOverrides": "",
+      "notes": "Installs ModTheSpire, BaseMod, and Say the Spire into the Slay the Spire mods folder with automatic speech bridge patching."
+    },
+    {
+      "id": "stardew-valley-access",
+      "gameName": "Stardew Valley",
+      "steamAppId": 413150,
+      "modName": "Stardew Access",
+      "loader": "SMAPI",
+      "loaderRepo": "Pathoschild/SMAPI",
+      "loaderAssetPattern": "SMAPI-*-installer.zip",
+      "modRepo": "khanshoaib3/stardew-access",
+      "modAssetPattern": "stardew-access-*[0-9].zip",
+      "wineDllOverrides": "",
+      "notes": "Installs SMAPI files and Stardew Access into Stardew Valley's Mods folder with automatic Tolk/NVDA speech bridge patching."
+    },
+    {
+      "id": "balatro-blindfold",
+      "gameName": "Balatro",
+      "steamAppId": 2379780,
+      "modName": "Blindfold",
+      "loader": "LOVELY",
+      "loaderRepo": "ethangreen-dev/lovely-injector",
+      "loaderAssetPattern": "lovely-x86_64-pc-windows-msvc.zip",
+      "modRepo": "bradjrenshaw/blindfold",
+      "modAssetPattern": "*.zip",
+      "wineDllOverrides": "version=n,b",
+      "notes": "Installs Lovely Injector (version.dll) and the Blindfold accessibility mod for Balatro."
+    }
+  ]
+}

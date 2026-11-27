@@ -1,0 +1,1139 @@
+{
+  "schemaVersion": 1,
+  "source": "https://git.stormux.org/storm/linux-game-manager",
+  "gameCount": 57,
+  "countsByRuntime": {
+    "WEB": 7,
+    "MUD_TINTIN": 5,
+    "LINUX_APPIMAGE_ARM64": 6,
+    "LINUX_NATIVE_ARCHIVE": 10,
+    "ITCH_LINUX": 22,
+    "LINUX_PYTHON": 5,
+    "ACCESSIBILITY_MOD": 2
+  },
+  "games": [
+    {
+      "id": "aliens",
+      "name": "Aliens",
+      "runtimeKind": "WEB",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "https://files.jantrid.net/aliens/",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://files.jantrid.net/aliens/",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "https://files.jantrid.net/aliens/",
+      "description": "Classic browser-based arcade audio shooter by Jamie Teh (NVDA co-founder). Playable immediately with keyboard and WebAudio."
+    },
+    {
+      "id": "alter-aeon",
+      "name": "Alter Aeon",
+      "runtimeKind": "MUD_TINTIN",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://github.com/lilmike/tintin-alteraeon.git",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "mudPath=\"${installPath}/tintin-alteraeon/aa.tin\"",
+      "description": "TinTin++ accessible MUD soundpack and client profile."
+    },
+    {
+      "id": "audio-defence",
+      "name": "Audio Defence",
+      "runtimeKind": "LINUX_APPIMAGE_ARM64",
+      "arch": [
+        "aarch64",
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://ipfs.stormux.org/ipfs/QmV5ihxcwnjR2hRKyKSgbL24mXzwvsmKKAmWhAw1vw6K6v?filename=AudioDefence-26.09.26-1-aarch64.AppImage",
+        "https://ipfs.stormux.org/ipfs/QmSq5a7roo2h2xNgungeLVnmyt7AyjrqzGgrPzRhq7t9Ls?filename=AudioDefence-26.09.26-1-x86_64.AppImage"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gamePath=\"${installPath}/Audio_Defence\"",
+      "description": "Classic binaural 3D audio survival/adventure game packaged as an ARM64 Linux AppImage."
+    },
+    {
+      "id": "audio-quake",
+      "name": "Audio Quake",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://michaels.world/aq-linux.zip"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "audioquake",
+      "usesSpeechDispatcher": false,
+      "launchHint": "if ! grep -q 'set s_device' \"${installPath}/AudioQuake/data/id1/config.cfg\" ; then",
+      "description": "Direct-download Linux game archive (x86_64). Windows version also available in Audiogame Manager."
+    },
+    {
+      "id": "audo",
+      "name": "Audo",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/audo",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "${installPath}/Audo/Audo",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "auroboros",
+      "name": "Auroboros",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/auroboros",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/Auroboros/Auroboros\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "ball-bouncer",
+      "name": "Ball Bouncer",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode ${fex}./BallBouncer",
+      "description": "Linux accessible game recipe from Stormux Linux Game Manager (x86_64)."
+    },
+    {
+      "id": "battle-weary",
+      "name": "Battle Weary",
+      "runtimeKind": "WEB",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "https://lonespelunker.itch.io/battle-weary",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://lonespelunker.itch.io/battle-weary",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "https://lonespelunker.itch.io/battle-weary",
+      "description": "Accessible browser-based turn-based RPG hosted on itch.io."
+    },
+    {
+      "id": "bladius",
+      "name": "Bladius",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/bladius",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/Bladius/Bladius\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "cacophony",
+      "name": "Cacophony",
+      "runtimeKind": "WEB",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "https://tianmaru.itch.io/cacophony",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://tianmaru.itch.io/cacophony",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "https://tianmaru.itch.io/cacophony",
+      "description": "Accessible browser audio game hosted on itch.io."
+    },
+    {
+      "id": "chimera",
+      "name": "Chimera",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/chimera",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/Chimera/Chimera\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "christmas-dash",
+      "name": "Christmas Dash",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://tunmi13.itch.io/christmas-dash",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gameDir=\"${installPath}/christmas_dash_linux\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "constant-motion",
+      "name": "Constant Motion",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://samtupy.com/games/cm.tar.gz"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "constant-motion",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gameExecutable=\"${installPath}/Constant Motion/cm\"",
+      "description": "Direct-download Linux game archive (x86_64). Windows version also available in Audiogame Manager."
+    },
+    {
+      "id": "critter-sanctuary",
+      "name": "Critter Sanctuary",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://punishedfelix.itch.io/critter-sanctuary",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/critter-sanctuary/linux.x86_64\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "e-x-o",
+      "name": "E.X.O.",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/exo",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/E.X.O./EXO\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "echo-command",
+      "name": "Echo Command",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://pancakedev.itch.io/echo-command",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/Echo-Command/Echo_Command.x86_64\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "echo-commander",
+      "name": "Echo Commander",
+      "runtimeKind": "WEB",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "https://echo-commander.vercel.app/",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://echo-commander.vercel.app/",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "https://echo-commander.vercel.app/",
+      "description": "Accessible browser-based audio strategy and command game."
+    },
+    {
+      "id": "empiremud",
+      "name": "EmpireMUD",
+      "runtimeKind": "MUD_TINTIN",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://github.com/lilmike/tintin-empiremud.git",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "mudPath=\"${installPath}/tintin-empiremud/em.tin\"",
+      "description": "TinTin++ accessible MUD soundpack and client profile."
+    },
+    {
+      "id": "end-of-time",
+      "name": "End of Time",
+      "runtimeKind": "MUD_TINTIN",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://git.2mb.codes/~stormdragon2976/tintin-endoftime",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "mudPath=\"${installPath}/tintin-endoftime/eot.tin\"",
+      "description": "TinTin++ accessible MUD soundpack and client profile."
+    },
+    {
+      "id": "fantasy-story-ii",
+      "name": "Fantasy Story II",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://drive.google.com/file/d/15Y5nxR1zl9vVNzMilpaXdCSBFhNUIDC9/view",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode \"${installPath}/FS2_3.0_Linux/fs2.x86_64\" \"-ESpeakApplication=espeak-ng\"",
+      "description": "Linux accessible game recipe from Stormux Linux Game Manager (x86_64)."
+    },
+    {
+      "id": "freedoom",
+      "name": "FreeDoom",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://ipfs.stormux.org/ipfs/QmU6REFot8CGVSBy2YWQxnmXoh7M4EF74RxFtLzvtJxoGC?filename=toby_doom_9.0_full.zip"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://forum.zdoom.org/download/file.php?id=42262",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode \"toby-doom-launcher/Toby Doom Launcher.py\"",
+      "description": "Toby Accessibility Mod for Doom / FreeDoom (audio cues and spatial navigation)."
+    },
+    {
+      "id": "freight-fate",
+      "name": "Freight Fate",
+      "runtimeKind": "LINUX_APPIMAGE_ARM64",
+      "arch": [
+        "aarch64",
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://github.com/orinks-games/Freight-Fate/releases/download/v1.9.4/FreightFate-v1.9.4-linux-aarch64.AppImage",
+        "https://github.com/orinks-games/Freight-Fate/releases/download/v1.9.4/FreightFate-v1.9.4-linux-x86_64.AppImage"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gamePath=\"${installPath}/Freight_Fate\"",
+      "description": "Native ARM64 Linux AppImage from Stormux LGM (GitHub)."
+    },
+    {
+      "id": "legends-of-kallisti",
+      "name": "Legends of Kallisti",
+      "runtimeKind": "MUD_TINTIN",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://github.com:hjozwiak/tintin-kallisti-pack",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "mudPath=\"${installPath}/tintin-kallisti-pack/kallisti.tin\"",
+      "description": "TinTin++ accessible MUD soundpack and client profile."
+    },
+    {
+      "id": "monkey-spank",
+      "name": "Monkey Spank",
+      "runtimeKind": "LINUX_PYTHON",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://git.stormux.org/storm/monkeyspank.git",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": true,
+      "launchHint": "gamePath=\"${installPath}/monkeyspank\"",
+      "description": "Open-source Python accessible game using Speech Dispatcher (bridged via VoxDeck's Python speechd shim)."
+    },
+    {
+      "id": "numnastics",
+      "name": "Numnastics",
+      "runtimeKind": "LINUX_PYTHON",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://gitlab.com/stormdragon2976/numnastics.git",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": true,
+      "launchHint": "\"${installPath}/numnastics/numnastics\"",
+      "description": "Open-source Python accessible game using Speech Dispatcher (bridged via VoxDeck's Python speechd shim)."
+    },
+    {
+      "id": "onslaught",
+      "name": "Onslaught",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://lightsoutgames.itch.io/onslaught",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/Onslaught/onslaught.AppImage\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "oriol-gomez-minigames",
+      "name": "Oriol Gomez Minigames",
+      "runtimeKind": "WEB",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "https://play.oriolgomez.com/",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://play.oriolgomez.com/",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "https://play.oriolgomez.com/",
+      "description": "Collection of accessible browser minigames by Oriol Gomez."
+    },
+    {
+      "id": "papa-sangre",
+      "name": "Papa Sangre",
+      "runtimeKind": "LINUX_APPIMAGE_ARM64",
+      "arch": [
+        "aarch64",
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://ipfs.stormux.org/ipfs/QmVGVXjZWXN3ETyBYGo244KMxzc37hAkFPNF3YnMeXD8Vv?filename=PapaSangre-1.0.7-aarch64.AppImage",
+        "https://ipfs.stormux.org/ipfs/QmQNrLLA3pDHJCiNHNRtzDRTULmZviRR25denhs9dv8aPE?filename=PapaSangre-1.0.7-x86_64.AppImage"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gamePath=\"${installPath}/Papa_Sangre\"",
+      "description": "Classic binaural 3D audio survival/adventure game packaged as an ARM64 Linux AppImage."
+    },
+    {
+      "id": "papa-sangre-ii",
+      "name": "Papa Sangre II",
+      "runtimeKind": "LINUX_APPIMAGE_ARM64",
+      "arch": [
+        "aarch64",
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://ipfs.stormux.org/ipfs/QmPpHNg6qPSVWeN22nbWqJYE28XsV9wpBuYgHmezX2VxKX?filename=PapaSangreII-2026-09-29-aarch64.AppImage",
+        "https://ipfs.stormux.org/ipfs/QmXWQyqZD2cB6gjZQnETMTaspgfBQNLRC2Zska9vWk4PAp?filename=PapaSangreII-2026-09-29-x86_64.AppImage"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gamePath=\"${installPath}/Papa_Sangre_II\"",
+      "description": "Classic binaural 3D audio survival/adventure game packaged as an ARM64 Linux AppImage."
+    },
+    {
+      "id": "periphery-synthetic-ep",
+      "name": "Periphery Synthetic EP",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/periphery-synthetic-ep",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode \"${installPath}/periphery-synthetic-ep/periphery-synthetic-ep\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "play-palace",
+      "name": "Play Palace",
+      "runtimeKind": "LINUX_PYTHON",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://github.com/XGDevGroup/PlayPalace11.git",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": true,
+      "launchHint": "gamePath=\"${installPath}/PlayPalace11/clients\"",
+      "description": "Open-source Python accessible game using Speech Dispatcher (bridged via VoxDeck's Python speechd shim)."
+    },
+    {
+      "id": "quentinc-play-room",
+      "name": "QuentinC Play Room",
+      "runtimeKind": "WEB",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "https://qcsalon.net/",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://qcsalon.net/",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "https://qcsalon.net/",
+      "description": "Accessible online multiplayer card, board, and dice game platform."
+    },
+    {
+      "id": "rs-games",
+      "name": "RS Games",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://github.com/rsgames-zgp/rsgames-client-releases/releases/download/v2.3/rsg-linux-x86_64.tar.gz"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "rs-games",
+      "usesSpeechDispatcher": true,
+      "launchHint": "gamePath=\"${installPath}/RS_Games\"",
+      "description": "Accessible multiplayer board and card game client (RS Games v2.3). Windows version also available in Audiogame Manager."
+    },
+    {
+      "id": "s-e-a",
+      "name": "S.E.A.",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/sea",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/S.E.A./SEA\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "slay-the-spire",
+      "name": "Slay the Spire",
+      "runtimeKind": "ACCESSIBILITY_MOD",
+      "arch": [
+        "x86_64",
+        "aarch64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://store.steampowered.com/app/646570/",
+      "steamAppId": "646570",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode ./MTS.sh --profile \"$currentProfile\"",
+      "description": "Play via Steam + Phase 4 Accessibility Mods (ModTheSpire + BaseMod + Say the Spire)."
+    },
+    {
+      "id": "slay-the-text",
+      "name": "Slay the Text",
+      "runtimeKind": "LINUX_PYTHON",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://github.com/Difio3333/slaythetext.git",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": true,
+      "launchHint": "\"${installPath}/slaythetext/main.py\"",
+      "description": "Open-source Python accessible game using Speech Dispatcher (bridged via VoxDeck's Python speechd shim)."
+    },
+    {
+      "id": "soul-trapper",
+      "name": "Soul Trapper",
+      "runtimeKind": "LINUX_APPIMAGE_ARM64",
+      "arch": [
+        "aarch64",
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://ipfs.stormux.org/ipfs/QmTH6kYq2sg7Ly5wk8Up11V98WQNBfDGz7JjiQ4XX52nH1?filename=SoulTrapper-1.1-1-aarch64.AppImage",
+        "https://ipfs.stormux.org/ipfs/QmVRJAkFnNULnVuLiZYNjzgYnj4c1eSvtLDX6ygesp69Dv?filename=SoulTrapper-1.1-1-x86_64.AppImage"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gamePath=\"${installPath}/Soul_Trapper\"",
+      "description": "Classic binaural 3D audio survival/adventure game packaged as an ARM64 Linux AppImage."
+    },
+    {
+      "id": "soulblaze",
+      "name": "Soulblaze",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://sword-and-quill.itch.io/soulblaze",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode \"${installPath}/Soulblaze/Soulblaze.x86_64\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "soundrts",
+      "name": "SoundRTS",
+      "runtimeKind": "LINUX_PYTHON",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://github.com/soundmud/soundrts.git",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": true,
+      "launchHint": "",
+      "description": "Open-source Python accessible game using Speech Dispatcher (bridged via VoxDeck's Python speechd shim)."
+    },
+    {
+      "id": "soundstrider",
+      "name": "soundStrider",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/soundstrider",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/soundStrider/soundStrider\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "stardew-valley",
+      "name": "Stardew Valley",
+      "runtimeKind": "ACCESSIBILITY_MOD",
+      "arch": [
+        "x86_64",
+        "aarch64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://store.steampowered.com/app/413150/",
+      "steamAppId": "413150",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode \"${installPath}/StardewValley/StardewValley\"",
+      "description": "Play via Steam + Phase 4 Accessibility Mods (SMAPI + Stardew Access)."
+    },
+    {
+      "id": "stickmud",
+      "name": "StickMUD",
+      "runtimeKind": "MUD_TINTIN",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://github.com/stormdragon2976/tintin-stickmud.git",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "mudPath=\"${installPath}/tintin-stickmud/stickmud.tin\"",
+      "description": "TinTin++ accessible MUD soundpack and client profile."
+    },
+    {
+      "id": "super-liam",
+      "name": "Super Liam",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://l-works.net/files/SuperLiam_linux.tar.gz"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "super-liam",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gamePath=\"${installPath}/Super Liam\"",
+      "description": "Direct-download Linux game archive (x86_64). Windows version also available in Audiogame Manager."
+    },
+    {
+      "id": "system-fault",
+      "name": "System Fault",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://lightsoutgames.itch.io/systemfault",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode \"${installPath}/System_Fault/system-fault-linux-x86_64.AppImage\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "the-great-toy-robbery",
+      "name": "The Great Toy Robbery",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://l-works.net/files/tgtr_linux.tar.gz"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "the-great-toy-robbery",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gamePath=\"${installPath}/The Great Toy Robbery\"",
+      "description": "Direct-download Linux game archive (x86_64). Windows version also available in Audiogame Manager."
+    },
+    {
+      "id": "the-nightjar",
+      "name": "The Nightjar",
+      "runtimeKind": "LINUX_APPIMAGE_ARM64",
+      "arch": [
+        "aarch64",
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [
+        "https://ipfs.stormux.org/ipfs/QmZFA9j3Jz5rX7wKpnMwssCs7CAni7yYP246MKBTF22SLg?filename=TheNightjar-2026-09-28-aarch64.AppImage",
+        "https://ipfs.stormux.org/ipfs/QmNSG3ugpGCFkUWf7CHF3Jo4hjXc9QAVENEPamzAWaEyvs?filename=TheNightjar-2026-09-28-x86_64.AppImage"
+      ],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gamePath=\"${installPath}/The_Nightjar\"",
+      "description": "Classic binaural 3D audio survival/adventure game packaged as an ARM64 Linux AppImage."
+    },
+    {
+      "id": "the-omega-reach",
+      "name": "The Omega Reach",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/the-omega-reach",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "gamePath=\"${installPath}/Omega Reach\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "the-tornado-chicken",
+      "name": "The Tornado Chicken",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://renzivan.itch.io/the-tornado-chicken",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode ${fex}./Ttc",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "top-speed",
+      "name": "Top Speed",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "diamondStar35/top_speed",
+      "githubTag": "release-build",
+      "githubAssetRegex": "^TopSpeed-linux-x64-Release-v-.*\\.zip$",
+      "storeUrl": "https://github.com/diamondStar35/top_speed",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": true,
+      "launchHint": "TopSpeed",
+      "description": "Open-source cross-platform Top Speed racing audio game (Linux x86_64 GitHub release)."
+    },
+    {
+      "id": "trigaea",
+      "name": "Trigaea",
+      "runtimeKind": "WEB",
+      "arch": [
+        "any"
+      ],
+      "webUrl": "https://ryngm.itch.io/trigaea",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://ryngm.itch.io/trigaea",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "https://ryngm.itch.io/trigaea",
+      "description": "Accessible browser-based exploration and adventure game hosted on itch.io."
+    },
+    {
+      "id": "upheaval-commandline",
+      "name": "Upheaval Commandline",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://leonegaming.itch.io/upheaval",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/Upheaval_Commandline/Upheaval_Command_Line\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "upheaval-gui",
+      "name": "Upheaval Gui",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://leonegaming.itch.io/upheaval",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode \"${installPath}/Upheaval_Gui/Upheaval\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "wheels-of-prio",
+      "name": "Wheels of Prio",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://psyra-productions.itch.io/wheels-of-prio",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode ${fex}./Wp",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "wicked-quest",
+      "name": "Wicked Quest",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "aarch64",
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://stormdragon2976.itch.io/wicked-quest",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode ./wicked_quest",
+      "description": "Linux accessible game distributed on itch.io (ARM64 & x86_64 Linux)."
+    },
+    {
+      "id": "wickets",
+      "name": "Wickets",
+      "runtimeKind": "LINUX_NATIVE_ARCHIVE",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "orinks-games/wickets",
+      "githubTag": "latest",
+      "githubAssetRegex": "^wickets-.*-linux-x64\\.tar\\.gz$",
+      "storeUrl": "https://github.com/orinks-games/wickets",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": true,
+      "launchHint": "wickets",
+      "description": "Accessible cricket audio game by Orinks Games (Linux x86_64 GitHub release)."
+    },
+    {
+      "id": "wurmus",
+      "name": "Wurmus",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://shiftbacktick.itch.io/wurmus",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "\"${installPath}/Wurmus/Wurmus\"",
+      "description": "Linux accessible game distributed on itch.io (x86_64 Linux)."
+    },
+    {
+      "id": "zombowl",
+      "name": "Zombowl",
+      "runtimeKind": "ITCH_LINUX",
+      "arch": [
+        "aarch64",
+        "x86_64"
+      ],
+      "webUrl": "",
+      "downloadUrls": [],
+      "githubRepo": "",
+      "githubTag": "",
+      "githubAssetRegex": "",
+      "storeUrl": "https://stormdragon2976.itch.io/zombowl",
+      "steamAppId": "",
+      "agmEquivalentId": "",
+      "usesSpeechDispatcher": false,
+      "launchHint": "run_with_optional_gamemode \"${installPath}/${pkgname%.*}/Zombowl\"",
+      "description": "Linux accessible game distributed on itch.io (ARM64 & x86_64 Linux)."
+    }
+  ]
+}

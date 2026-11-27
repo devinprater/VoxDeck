@@ -1,0 +1,4363 @@
+{
+  "source": "https://git.stormux.org/storm/audiogame-manager",
+  "count": 206,
+  "games": [
+    {
+      "id": "a-hero-s-call",
+      "name": "A Hero's Call",
+      "installType": "zip",
+      "downloads": [
+        "https://blindgamers.com/downloads/a-heros-call-freeware.zip",
+        "https://stormgames.wolfe.casa/downloads/nvdaControllerClient32.dll"
+      ],
+      "launcherExe": "",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "speechsdk",
+        "corefonts",
+        "dotnet462",
+        "xna40",
+        "win7"
+      ],
+      "usesSapi": true,
+      "usesTolkOrNvda": true,
+      "notes": "If you hear a window open during installation, or if the installer seems to be taking a long time, try pressing enter to see if it will continue."
+    },
+    {
+      "id": "adrian-s-doom",
+      "name": "Adrian's Doom",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://agarchive.net/games/mt/adrian's%20doom.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Two Caring Citizens\\Adrian's Doom!\\adrian.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "doom.exe",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "adventurers-at-c",
+      "name": "Adventurers At C",
+      "installType": "zip",
+      "downloads": [
+        "http://www.vgstorm.com/aac/aac.zip",
+        "https://www.agarchive.net/games/vg/adventure%20at%20c%20stages.7z"
+      ],
+      "launcherExe": "c:\\Program Files\\aac\\aac.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/aac"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "alien-outback",
+      "name": "Alien Outback",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://download.dracoent.com/Windows/classic/AOSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\Alien Outback\\ao.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "angel-gift",
+      "name": "Angel Gift",
+      "installType": "zip",
+      "downloads": [
+        "https://agarchive.net/games/other/AngelGift.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\Angel Gift\\ag.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/Angel",
+        "Gift"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "arcadelux",
+      "name": "Arcadelux",
+      "installType": "archive",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\\\${game}\\\\Arcadelux.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "if",
+        "!",
+        "update_github_release_game",
+        "riadassoum/Arcadelux",
+        "arcadelux",
+        "Files/${game}",
+        "Arcadelux.exe",
+        "savedata"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "audiodisc",
+      "name": "AudioDisc",
+      "installType": "zip",
+      "downloads": [
+        "https://agarchive.net/games/other/audiodisc.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\audiodisc\\disco.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "audioquake",
+      "name": "AudioQuake",
+      "installType": "zip",
+      "downloads": [
+        "https://github.com/matatk/agrip/releases/download/2020.0-beta1/AudioQuake+LDL_2020.0-beta1_Windows.zip",
+        "https://stormgames.wolfe.casa/downloads/quake.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\AudioQuake\\AudioQuake.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "After you launch the game, press tab then enter and it should begin speaking."
+    },
+    {
+      "id": "axel-pong",
+      "name": "Axel Pong",
+      "installType": "7z",
+      "downloads": [
+        "https://axelek.pl/index/axel_pong.7z"
+      ],
+      "launcherExe": "c:\\Program Files\\Axel Pong\\axel_pong.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files/Axel",
+        "Pong"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-15-puzzle",
+      "name": "BG 15 Puzzle",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmQiocMpMXoxejDftKKvmrR5xxpj1qcWcgkhBBwTcyijXg?filename=FPB32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\FifteenB\\FifteenB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-2048",
+      "name": "BG 2048",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmPNt3c78UBgEMrTH3eJ5eD2mCMdth6jwes1iDKGW24Uj5?filename=BG204832Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\BG2048B\\BG2048.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-aces-up-solitaire",
+      "name": "BG Aces Up Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmTshtHBEV9dh7wFtaQpNUEYHZ3fBpuhSRZqc7k8HwmtPM?filename=ASB32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\AcesUpB\\AcesUpB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-alchemy",
+      "name": "BG Alchemy",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/Qma76HXBhmKgMDeHH1XLePsaWzzzLsBS2HRL3c7MVwDokg?filename=BAC32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\AlchemyB\\AlchemyB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-battleship",
+      "name": "BG Battleship",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/Qmaq9P9fxdLTEFMGg4mhHrRuUbPg6HgU3eYVJNqZUimHjo?filename=BGB32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\BattleshipB\\BGBattleship.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-boggle",
+      "name": "BG Boggle",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmQwWiJw9hDiPdfwDyL4XepeoD66ztVRi3HwbSjFFP4CNg?filename=BGB32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\BoggleB\\BoggleB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-boxes",
+      "name": "BG Boxes",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmRn21tREXxXVSaDe9i54zEPzPSespjJAFBqu4DWocuagD?filename=BXB32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\BoxesB\\BoxesB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-brainiac",
+      "name": "BG Brainiac",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmWEdmTkQsjSqBgWUgnDajMf8QvQBbEF4Nxo6mhkXYzBtQ?filename=BRN32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\BrainiacB\\BrainiacB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-chess-challenge",
+      "name": "BG Chess Challenge",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmT2yBpU5Jqna18FxYtyWzi4xMGAY9PyJWStAskxCHqBDw?filename=BGC32Setup10d.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\ChessB\\BGChess.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-code-breaker",
+      "name": "BG Code Breaker",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmU486SssAdM7kPKwDyAKDLQs3Z92bG6wFjaLhzqDZCxAF?filename=BCB32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\CodeBreakerB\\BGCodeBreaker.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-cribbage-solitaire",
+      "name": "BG Cribbage Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmbRUiknnNcibWD3NwK4DFZGNHWswBgsFidUzU1TFGJ5Ra?filename=BCS32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\CribSolB\\CribSolB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-cribbage",
+      "name": "BG Cribbage",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmeFud3EPHy7wQe8UENgvh96HdAazEkwqA2AutCNkYvB3t?filename=BGC32Setup12e.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\CribbageB\\CribbageB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-crossword-puzzle",
+      "name": "BG Crossword Puzzle",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmZQGY9CeATEiWrSqsKBz4AN6jPgQuvbBZSpQoLiMjoDr2?filename=BGX32Setup10h.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\CrosswordB\\CrosswordB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-draw-dominoes",
+      "name": "BG Draw Dominoes",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmZQGY9CeATEiWrSqsKBz4AN6jPgQuvbBZSpQoLiMjoDr2?filename=BDD32Setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\DrawDominoesB\\DrawDominoesB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-elevens-solitaire",
+      "name": "BG Elevens Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmWWZByYL5CsDSi6gQLGcMyBL7zqD5hWXbPXJr3shRt5AQ?filename=ESB32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\ElevensB\\ElevensB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-fives-dominoes",
+      "name": "BG Fives Dominoes",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmSZt6dz7WQkNrFBmYq9n4WdYrrZyQAebTBPo46uHqCuNi?filename=BFD32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\FivesDominoesB\\FivesDominoesB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-free-cell-solitaire",
+      "name": "BG Free Cell Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmVfQMMnqTD9Zm8Xwv7rGrUTdS9FXToq7Fv6wtQQVgbQGR?filename=BGF32Setup20.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\FreecellB\\FreecellB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-golf-solitaire",
+      "name": "BG Golf Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmfAp9EYou1pndLwYSdpYdUCHBv2DR94oFccQh1ii9JVLD?filename=GSB32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\GolfSolitaireB\\GolfSolitaireB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-hangman",
+      "name": "BG Hangman",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmXTPMmvw7JE2eLuPBLGSpkZqUn12TX7QEQZbX8qtp7GBx?filename=HMB32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\HangmanB\\HangmanB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-hearts",
+      "name": "BG Hearts",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmdU5ag1PRjvG28wNX7aNuJqZSVxaqEEKjgG6GoRoDT8k4?filename=BGH32Setup10b.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\HeartsB\\HeartsB.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-klondike-solitaire",
+      "name": "BG Klondike Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmctBDvhQWwER94LvgauR7sMDxv9D1mS9cToV47orTCdzU?filename=BGK32Setup10b.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\KlondikeB\\KlondikeB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-lap",
+      "name": "BG LAP",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/Qma5WeCC9B2P5abRGX9nGYV8Zi9F8vfCCr4ehejP2bgmNm?filename=LAP32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\LAP\\LAP.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-master-mind",
+      "name": "BG Master Mind",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmP6cwMbirbBqAaG9JLfNRnD2dvJfh6nq74kfwxs5hN2RQ?filename=BMM32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\MastermindB\\BGMasterMind.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-mine-sweeper",
+      "name": "BG Mine Sweeper",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmRa54HroWjwxHYfKr6hdmP34sHW5G3ecuzcjMA5UBBVKa?filename=MSB32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\MinesweeperB\\MinesweeperB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-nomination-whist",
+      "name": "BG Nomination Whist",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/Qmb7eGTMDgiaDC9muMW9n8bHoistGcNm1VgHc6sr7dRyHU?filename=BNW32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\NomWhistB\\NomWhistB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-penguin-solitaire",
+      "name": "BG Penguin Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmXKvQ6WNNSnDiSyYmvAhZXVdALnuhUGK7dSMQVkQNReJr?filename=BPS32Setup10c.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\PenguinB\\PenguinB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-poker-solitaire",
+      "name": "BG Poker Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmPLv74LiDgVGuiGhu9HuPhx3uoMm9QyCYk6jgeFUHjj3S?filename=BPS32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\PokerSolB\\PokerSolB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-pyramid-solitaire",
+      "name": "BG Pyramid Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmaqXaBKD3xY2smhU2LcejXRTPnWZHqaTW9se8yRepLsHu?filename=PSB32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\PyramidB\\PyramidB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-scorpion-solitaire",
+      "name": "BG Scorpion Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmSxJs2MiLQ61Fgx6vCpSD7GmQziLiCEU3sZ3mgWc7RsJ8?filename=BSS32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\ScorpionB\\ScorpionB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-scrabble",
+      "name": "BG Scrabble",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmVrwyPdJBnmc4wLW7oT2hexxXnXxs8bA7gfiqbnJsWJ16?filename=BGS32Setup20.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\ScrabbleB\\ScrabbleB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-simon",
+      "name": "BG Simon",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmXtBCqB6VCFPaDYuLaFNP1BDtJSLCJdJZzgm61zMtrsQt?filename=BGS32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\SimonB\\SimonB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-spider-solitaire",
+      "name": "BG Spider Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmdWBaDnLVbKCJSpiqF675ew6nJ6KHUVXA5FEH3t3E7UAu?filename=SPB32Setup10b.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\SpiderB\\SpiderB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-sudoku",
+      "name": "BG Sudoku",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmXCAHEVRGZBc8t45Jgn2vkxicwF9Aox6yz9XrQBdkv7WY?filename=SDB32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\SudokuB\\SudokuB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-tablic-solitaire",
+      "name": "BG Tablic Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmYoiFQ6JuSXfZfZXT3SQDsYzMWLBu9rW9yivi1xiPjqZx?filename=SDB32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\TabSolB\\BGTabSol.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-tri-peaks-solitaire",
+      "name": "BG Tri-Peaks Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmWJGvSR6iaQfMHM3XuGCkWxx285jkzSDdNSvvk3bSCH8S?filename=TPB32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\TriPeaksB\\TriPeaksB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-twenty-20-cricket",
+      "name": "BG Twenty 20 Cricket",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmWAk2TMHMvW6Kjc1sZBEPsxmCNHfY3nF1K723PCqaTa57?filename=T20B32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\T20CricketB\\CricketB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-uno",
+      "name": "BG Uno",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmVsfPkebSoTDwYSXF1n7y4P9eGJTgTcGXdrEjpcV8A3Dv?filename=BGU32Setup11a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\UnoB\\UnoB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-word-builder",
+      "name": "BG Word Builder",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmXtR49EZShyj15Tc9CXQpBYVmKNfZpp4515Epm16bviuH?filename=BWB32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\WordBuilderB\\WordBuilderB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-word-candy",
+      "name": "BG Word Candy",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmfTgfRzd4JMRqKSfDiz76iMorkaG19BqH1K7nRCCDwo4H?filename=WCB32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\WordCandyB\\WordCandyB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-word-jumble",
+      "name": "BG Word Jumble",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmYQWZZifzKJSuVRCC1SabwRmEDz95GdFvbzRvsBMmTt6e?filename=BWJ32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\WordJumbleB\\WordJumbleB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-word-maze",
+      "name": "BG Word Maze",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmXPtj5PkVZjXpU3m6FAfm8MwVL6bQCvhEDoR385u6FGTL?filename=BWM32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\WordMazeB\\WordMazeB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-word-solitaire",
+      "name": "BG Word Solitaire",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmZp73ARDPqgnCz7zxfKeBHjNoHrgZSgg2NdQZR2sMyZGD?filename=WSB32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\WordSolitaireB\\WordSolitaireB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-word-target",
+      "name": "BG Word Target",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmWWZFXVHNtmNkH55oermWWtrMcQ8qVqL687B7kGFyeezq?filename=WTB32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\WordTargetB\\WordTargetB.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-word-yahtzee",
+      "name": "BG Word Yahtzee",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmdicAVDegDktY3euVAC2PPn4YBGz96KedxYXNe4WDQaoq?filename=BWY32Setup10.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\WordYahtzeeB\\BGWordYahtzee.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bg-yahtzee",
+      "name": "BG Yahtzee",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmZebvkKgFAADnb1cgW6Bz7wTYdUh82X61QdtW66KcvmpF?filename=BGY32Setup10a.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Games\\yahtzeeB\\BGYahtzee.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bag-of-bones",
+      "name": "Bag of Bones",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\Bag of Bones\\bag_of_bones.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "||",
+        "exit",
+        "1"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "Bag of Bones"
+    },
+    {
+      "id": "balatro",
+      "name": "Balatro",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\Balatro\\Balatro.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "get_steam",
+        "2379780",
+        "https://store.steampowered.com/app/2379780/Balatro/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "battle-zone",
+      "name": "Battle Zone",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/gameMadnessInteractive/battle%20zone%2013.5%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Battle Zone\\ss.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "zone",
+        "13.5",
+        "setup.exe",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "battle-of-the-hunter",
+      "name": "Battle of the Hunter",
+      "installType": "zip",
+      "downloads": [
+        "http://files.tunmi13.com/projects_archive/bth.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\\\${game}\\bth.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/$game"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "battlefield-2d",
+      "name": "Battlefield 2D",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\bf\\bf.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "blind-drive",
+      "name": "Blind Drive",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\blind-drive\\Blind Drive.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/blind-drive",
+        "Drive",
+        "1.1.112.00i-win64.zip"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bloodshed",
+      "name": "Bloodshed",
+      "installType": "archive",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmcTCTMep4zp5zTw8ZaXYpjtu9inNPn8bNzwhW6cX97egw?file=bloodshed.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\bloodshed.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "cp",
+        "Files/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bokurano-daibouken-2",
+      "name": "Bokurano Daibouken 2",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.nyanchangames.com/softs/nn2_setup.exe"
+      ],
+      "launcherExe": "c:\\nyanchangame\\bk2\\play.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/nyanchangame/bk2"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bokurano-daibouken-3",
+      "name": "Bokurano Daibouken 3",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.nyanchangames.com/softs/nn3_setup.exe"
+      ],
+      "launcherExe": "c:\\nyanchangame\\bk3\\play.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/nyanchangame/bk3"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "bokurano-daibouken",
+      "name": "Bokurano Daibouken",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.nyanchangames.com/softs/nn_setup.exe"
+      ],
+      "launcherExe": "c:\\nyanchangame\\bk\\play.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/nyanchangame/bk"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bombercats",
+      "name": "Bombercats",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/bombercats_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\bomvercats\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/bomvercats"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bop-it-emulator",
+      "name": "Bop It Emulator",
+      "installType": "7z",
+      "downloads": [
+        "http://www.masonasons.me/softs/BopItEmulator3.1PasswordIsBopIt.7z"
+      ],
+      "launcherExe": "c:\\Program Files\\Bop It\\bop.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files/Bop",
+        "It",
+        "-pBopIt"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "bounce-bounce",
+      "name": "Bounce Bounce",
+      "installType": "archive",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\bounce_bounce\\bounce.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "unrar",
+        "x",
+        "-op\"$WINEPREFIX/drive_c/Program",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "breu2-shadow-hunt",
+      "name": "Breu2 Shadow Hunt",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\breu2\\breu2.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "castaways-2",
+      "name": "Castaways 2",
+      "installType": "zip",
+      "downloads": [
+        "http://www.kaldobsky.com/audiogames/castaways2beta.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\castaways2\\Castaways2.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "castaways",
+      "name": "Castaways",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/castaways.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\castaways\\Castaways.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "challenge-of-the-horse",
+      "name": "Challenge of the Horse",
+      "installType": "zip",
+      "downloads": [
+        "http://files.tunmi13.com/projects_archive/coth.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\\\${game}\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/$game"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "change-reaction",
+      "name": "Change Reaction",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://download.dracoent.com/Windows/ChangeReactionSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\Change Reaction\\ChangeReactionGui.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "chillingham",
+      "name": "Chillingham",
+      "installType": "zip",
+      "downloads": [
+        "https://stormgames.wolfe.casa/downloads/chillingham.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\chillingham\\Chillingham.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "mfc42"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "chopper-challenge",
+      "name": "Chopper Challenge",
+      "installType": "zip",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmY1jmwVkmwEcqBs84i4mpancD3R1W4Vu6w1RdcrFUnbGx?filename=chopper%20challenge.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\chopper challenge\\Chopper.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "christmas-chaos",
+      "name": "Christmas Chaos",
+      "installType": "zip",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmYx11vsMDBgjPd1coZPGHxMXf2qtf4icqmB3Q9iUazyQv?filename=ChristmasChaos.zip",
+        "https://stormgames.wolfe.casa/downloads/Tolk.dll"
+      ],
+      "launcherExe": "c:\\Program Files\\ChristmasChaos\\ChristmasChaos.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "christmas-whoopass",
+      "name": "Christmas WhoopAss",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/draconis/christmas%20whoopass%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\Christmas Whoop Ass\\wa.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "city-of-division",
+      "name": "City of Division",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://blindgames.eu/jeux/city_of_division_setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\City of Division\\cityofdivision.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "||",
+        "exit",
+        "1"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "City of Division"
+    },
+    {
+      "id": "clashes-of-the-sky",
+      "name": "Clashes of the Sky",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\clashes_of_the_sky\\clash.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "code-dungeon",
+      "name": "Code Dungeon",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\code-dungeon\\Code Dungeon.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/code-dungeon"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "conjury",
+      "name": "Conjury",
+      "installType": "archive",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\Conjury\\release\\Conjury.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "get_steam",
+        "2684520",
+        "https://store.steampowered.com/app/2684520/Conjury/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "constant-motion",
+      "name": "Constant Motion",
+      "installType": "zip",
+      "downloads": [
+        "https://samtupy.com/games/cm.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\ConstantMotion\\cm.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/ConstantMotion"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "copter-mission",
+      "name": "Copter Mission",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/copter_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\copter mission\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/copter",
+        "mission"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "crazy-party",
+      "name": "Crazy Party",
+      "installType": "zip",
+      "downloads": [
+        "http://pragmapragma.free.fr/crazy-party/Crazy-Party-beta82.zip",
+        "https://stormgames.wolfe.casa/downloads/Tolk.dll"
+      ],
+      "launcherExe": "c:\\Program Files\\Crazy-Party-beta82\\Crazy Party.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "crazy-tennis",
+      "name": "Crazy Tennis",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/VIP/crazy%20tennis%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Crazytennis\\crazytennis.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "tennis",
+        "setup.exe",
+        "/sp-",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "crime-hunter",
+      "name": "Crime Hunter",
+      "installType": "zip",
+      "downloads": [
+        "http://masonasons.me/softs/CH2.0Win.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\crime-hunter\\ch.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/crime-hunter"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "danger-city",
+      "name": "Danger City",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/xl/DangerCityBeta2.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\Danger City\\dc.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "danger-on-the-wheel",
+      "name": "Danger on the Wheel",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/wheel_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\danger on the wheel\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/danger",
+        "on",
+        "the",
+        "wheel"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "daytona-and-the-book-of-gold",
+      "name": "Daytona and the Book of Gold",
+      "installType": "zip",
+      "downloads": [
+        "https://kaldobsky.com/audiogames/Daytona.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\daytona\\Daytona.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "death-on-the-road",
+      "name": "Death on the Road",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/road_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\death on the road\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/death",
+        "on",
+        "the",
+        "road"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "deathmatch",
+      "name": "Deathmatch",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/realitySoftware/death%20match%20project%20alpha%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\reality software\\death match project alpha\\dm1.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "dog-who-hates-toast",
+      "name": "Dog Who Hates Toast",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/dogwhohatestoast.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\dogwhohatestoast\\DogwhoHatesToast.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "sapi",
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": true,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "dreamland",
+      "name": "Dreamland",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://scwl-1251129685.cos.ap-shanghai.myqcloud.com/dreamland/Win/DreamLandSetup.exe"
+      ],
+      "launcherExe": "c:\\DreamLand\\DreamLand.exe",
+      "silentArgs": "/VERYSILENT /NORESTART /DIR=\"C:\\DreamLand\" 2>&1 || true",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "to",
+        "~/.local/wine64",
+        "winetricks",
+        "-q",
+        "vcrun2019",
+        "d3dcompiler_47"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "duck-hunt",
+      "name": "Duck Hunt",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://files.l-works.net/dhsetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Lworks\\Duck Hunt\\duckhunt.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "dynaman",
+      "name": "DynaMan",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://download.dracoent.com/Windows/classic/DMSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\DynaMan\\dm.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "esp-pinball-classic",
+      "name": "ESP Pinball Classic",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://download.dracoent.com/Windows/classic/PBCSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\ESP Pinball Classic\\pbc.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "esp-pinball-extreme",
+      "name": "ESP Pinball Extreme",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://download.dracoent.com/Windows/classic/PBXSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\ESP Pinball Xtreme\\pbx.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "esp-pinball-party-pack",
+      "name": "ESP Pinball Party Pack",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://download.dracoent.com/Windows/classic/PP1Setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\ESP Pinball Xtreme\\pbx.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "easter-quest",
+      "name": "Easter Quest",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://agarchive.net/games/mt/easter%20quest%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\MTGames\\Easter Quest\\easter.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "quest",
+        "setup.exe",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "endless-runner",
+      "name": "Endless Runner",
+      "installType": "7z",
+      "downloads": [
+        "http://www.masonasons.me/softs/EndlessRunner.7z"
+      ],
+      "launcherExe": "c:\\Program Files\\Endless Runner\\runner.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-y",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files/Endless",
+        "Runner",
+        "-prunner"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "entombed",
+      "name": "Entombed",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://blind-games.com/newentombed/EntombedSetup.exe",
+        "https://download.microsoft.com/download/E/C/1/EC1B2340-67A0-4B87-85F0-74D987A27160/SSCERuntime-ENU.exe",
+        "https://stormgames.wolfe.casa/downloads/Entombed.exe.config"
+      ],
+      "launcherExe": "",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "speechsdk",
+        "msvcrt40",
+        "gdiplus",
+        "wmp11",
+        "mf",
+        "dotnet40",
+        "xna40",
+        "win7"
+      ],
+      "usesSapi": true,
+      "usesTolkOrNvda": false,
+      "notes": "If you hear a window open during installation, or if the installer seems to be taking a long time, try pressing enter to see if it will continue."
+    },
+    {
+      "id": "executioner-s-rage",
+      "name": "Executioner's Rage",
+      "installType": "zip",
+      "downloads": [
+        "https://dl.tweesecake.app/rage/rage${gameVersion}.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\rage\\rage.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "$message"
+    },
+    {
+      "id": "extant",
+      "name": "Extant",
+      "installType": "zip",
+      "downloads": [
+        "https://agarchive.net/games/other/extant.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\extant\\Extant.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/extant"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "finger-panic",
+      "name": "Finger Panic",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.agarchive.net/games/bsc/FingerPanicSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Finger Panic 1.0\\FingerPanic.exe",
+      "silentArgs": "/sp- /silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "dx8vb",
+        "vb6run"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "fuck-that-bird",
+      "name": "Fuck That Bird",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/bird_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\fuck that bird\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/fuck",
+        "that",
+        "bird"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "gma-tank-commander",
+      "name": "GMA Tank Commander",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.gmagames.com/gtc120.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\GMA Tank Commander\\gtc.exe",
+      "silentArgs": "/silent &",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "galactic-strike",
+      "name": "Galactic Strike",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\Galactic Strike\\Galactic Strike.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/Galactic",
+        "Strike",
+        "1.2.zip"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "Use controls wasd to movi and navigate the menu. Use m to fire and select items from the menu."
+    },
+    {
+      "id": "grizzly-gulch",
+      "name": "Grizzly Gulch",
+      "installType": "zip",
+      "downloads": [
+        "https://stormgames.wolfe.casa/downloads/grizzly-gulch.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\grizzly-gulch\\Grizzly Gulch.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "mfc42"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "If the combat sequences happen too slow for your tastes, while in the town square, you can use f12 to turn up the combat speed and f11 to lower it."
+    },
+    {
+      "id": "hammer-of-glory",
+      "name": "Hammer of Glory",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/hammer_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\hammer of glory\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/hammer",
+        "of",
+        "glory"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.agarchive.net/games/bsc/HunterSetup.exe",
+        "https://www.agarchive.net/games/bsc/BSC%20unlock%20code%20generator.7z"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Hunter\\HunterRun.exe",
+      "silentArgs": "/silent &",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "inquisitor-s-heartbeat",
+      "name": "Inquisitor's Heartbeat",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\Inquisitor_windows_ENG\\Inquisitor's Heartbeat.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "insect-therapy",
+      "name": "Insect Therapy",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/insect_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\insect therapy\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/insect",
+        "therapy"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "interceptor",
+      "name": "Interceptor",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.valiantgalaxy.com/interceptor/Interceptor0.0.2.0Installer.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\VGA\\interceptor\\launch_interceptor.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "judgement-day",
+      "name": "Judgement Day",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.l-works.net/files/judgmentdayfullsetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Lworks\\Judgment Day\\judgmentday.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "kitchensinc-games",
+      "name": "Kitchensinc Games",
+      "installType": "archive",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmdkLPig6Kp3AZTwKAhjrhhsEuvhFCFhm6SHLUQVeNNYCb?filename=kitchen.tar.xz"
+      ],
+      "launcherExe": "c:\\Program Files\\Kitchen's Sink\\gamemenu.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "sapi",
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": true,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "kringle-crash",
+      "name": "Kringle Crash",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/blastbay/kringle%20crash%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Kringle Crash\\kringlecrash.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "crash",
+        "setup.exe",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "laser-breakout",
+      "name": "Laser Breakout",
+      "installType": "7z",
+      "downloads": [
+        "https://www.agarchive.net/games/nyanchan/laser%20breakout.7z",
+        "https://stormgames.wolfe.casa/downloads/laser-breakout-options.dat"
+      ],
+      "launcherExe": "c:\\nyanchangame\\laser breakout\\play.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/nyanchangame/",
+        "breakout.7z"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "light-battles",
+      "name": "Light Battles",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://prometheus-enterprises.com/games/CoL.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\Light Battles\\battles.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files/Light",
+        "Battles"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "light-cars",
+      "name": "Light Cars",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/lighttech/light%20cars%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\Lighttech Interactive\\Light Cars\\lightCars.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "dx8vb",
+        "vb6run"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "lockpick",
+      "name": "Lockpick",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://files.l-works.net/lockpicksetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\lWorks\\Lockpick\\lockpick.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "lone-wolf",
+      "name": "Lone Wolf",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.gmagames.com/lw350.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Lone Wolf\\lw.exe",
+      "silentArgs": "/silent &",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "lost",
+      "name": "Lost",
+      "installType": "zip",
+      "downloads": [
+        "https://agarchive.net/games/danZ/lost.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\lost\\lost.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/lost"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "lunimals",
+      "name": "Lunimals",
+      "installType": "zip",
+      "downloads": [
+        "https://kaldobsky.com/audiogames/lunimals.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\lunimals\\Lunimals.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "sapi",
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": true,
+      "usesTolkOrNvda": false,
+      "notes": "Note: Lunimals installed. Once you start the game, you must press tab until you hear sapi on to get speech."
+    },
+    {
+      "id": "magic-the-gathering-arena",
+      "name": "Magic: The Gathering Arena",
+      "installType": "zip",
+      "downloads": [
+        "https://github.com/JeanStiletto/AccessibleArena/releases/latest/download/AccessibleArena.dll",
+        "https://github.com/LavaGang/MelonLoader/releases/latest/download/MelonLoader.x64.zip",
+        "https://stormgames.wolfe.casa/downloads/prism.dll",
+        "https://stormgames.wolfe.casa/downloads/byctrl-x64.dll"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Wizards of the Coast\\MTGA\\MTGA.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "dxvk"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": "Could not fetch the current MTG Arena installer URL. Could not parse the current MTG Arena installer URL. Could not download the MTG Arena installer. MTG Arena installation did not finish at the expected location: ${mtgaRoot}"
+    },
+    {
+      "id": "manamon-2",
+      "name": "Manamon 2",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.vgstorm.com/manamon2/manamon2_installer.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\VGStorm.com\\Manamon 2\\rpg.exe",
+      "silentArgs": "/silent",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "manamon",
+      "name": "Manamon",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.vgstorm.com/manamon/manamon_installer.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\VGStorm.com\\Manamon\\rpg.exe",
+      "silentArgs": "/silent",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "maze-craze",
+      "name": "Maze Craze",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.danielzingaro.com/maze_craze_setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\Maze Craze 1.4\\mazecraze.exe",
+      "silentArgs": "&",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "mist-world",
+      "name": "Mist World",
+      "installType": "7z",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files (x86)\\Mist World\\mw.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files",
+        "(x86)/Mist",
+        "World"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "If you do not have an account, There is a script in game-scripts to help. Launch the game, press enter on create account, then drop into a console so the game window does not lose focus. Change to the game-scripts directory and run ./mist_world_account_creator.sh and follow the prompts.  To login, type your email address, press tab, and type your password. If you want to enable automatic login, press tab two times followed by space, then tab and enter. If you do not want to auto login, you can just press enter after typing your password."
+    },
+    {
+      "id": "monkey-business",
+      "name": "Monkey Business",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://download.dracoent.com/Windows/classic/MBSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\Monkey Business\\mb.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "oh-shit",
+      "name": "Oh Shit",
+      "installType": "zip",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmQnAJJrt5uABFziQc7enXYrJ74J9GKQSMi8Ry8ebsxfPV?filename=OhShit.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\oh_shit\\OhShit.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "sapi"
+      ],
+      "usesSapi": true,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "operation-blacksquare",
+      "name": "Operation BlackSquare",
+      "installType": "zip",
+      "downloads": [
+        "https://www.iamtalon.me/games/blacksquare.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\blacksquare\\OperationBlackSquare.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "pacman-talks",
+      "name": "Pacman Talks",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.gmagames.com/pmt101.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Pacman Talks\\pmt.exe",
+      "silentArgs": "/sp- /silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/sp-",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "palace-punch-up",
+      "name": "Palace Punch Up",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/blastbay/palace%20punch-up%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Palace Punch-up\\palace.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "punch-up",
+        "setup.exe",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "paladin-of-the-sky",
+      "name": "Paladin of the Sky",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.vgstorm.com/cod/pots/paladin_installer.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\VGStorm.com\\Paladin of the Sky\\game.exe",
+      "silentArgs": "/silent",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "park-boss",
+      "name": "Park Boss",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.ndadamson.com/downloads/Park%20Boss%201.01%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\NASoft\\ParkBoss\\pbMain.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "Boss",
+        "1.01",
+        "setup.exe",
+        "/silent",
+        "&"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "paw-prints",
+      "name": "Paw Prints",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/pawprints.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\pawprints\\PawPrints.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "penta-path",
+      "name": "Penta Path",
+      "installType": "zip",
+      "downloads": [
+        "http://www.kaldobsky.com/audiogames/pentapath.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\pentapath\\PentaPath.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "perilous-hearts",
+      "name": "Perilous Hearts",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/blastbay/perilous%20hearts%20concept%20demo.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Perilous Hearts Concept Demo\\perilous_hearts.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "hearts",
+        "concept",
+        "demo.exe",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "pigeon-panic",
+      "name": "Pigeon Panic",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://agarchive.net/games/lworks/pigeon%20panic%20setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Lworks\\Pigeon Panic\\pigeonPanic.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "pipe-2-blast-chamber",
+      "name": "Pipe 2 Blast Chamber",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.agarchive.net/games/bsc/BlastChamberSetup.exe",
+        "https://www.agarchive.net/games/bsc/BSC%20unlock%20code%20generator.7z"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Blast Chamber\\pipe.exe",
+      "silentArgs": "/silent &",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "preludeamals",
+      "name": "Preludeamals",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/Preludeamals.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\preludeamals\\Preludeamals.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "puzzle-divided",
+      "name": "Puzzle Divided",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/puzzledivided.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\puzzledivided\\PuzzleDivided.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "q9",
+      "name": "Q9",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.blastbay.com/q9_english_installer.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Q9 Action Game\\q9.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "rs-games",
+      "name": "RS Games",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://github.com/rsgames-zgp/rsgames-client-releases/releases/download/v2.3/rsg-windows-x86_64.exe?filename=rsgames-client-setup-2.3.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\RS Games Client\\rsg.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "||",
+        "exit",
+        "1"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "RS Games"
+    },
+    {
+      "id": "rettou",
+      "name": "Rettou",
+      "installType": "zip",
+      "downloads": [
+        "http://www.kaldobsky.com/audiogames/rettou.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\rettou\\Rettou.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "revelation",
+      "name": "Revelation",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/revelation.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\revelation\\Revelation.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "rhythm-rage",
+      "name": "Rhythm Rage",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/rr_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\rhythm rage\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/rhythm",
+        "rage"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "river-raiders",
+      "name": "River Raiders",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/XSight/River%20Raiders%201.3.5.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\River Raiders\\raid.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "dsound",
+        "directmusic"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "road-to-rage-offline",
+      "name": "Road to Rage Offline",
+      "installType": "7z",
+      "downloads": [
+        "https://agarchive.net/games/talon/the%20road%20to%20rage%20offline.7z"
+      ],
+      "launcherExe": "c:\\Program Files\\RTR Offline\\rtr.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files",
+        "road",
+        "to",
+        "rage",
+        "offline.7z"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "road-to-rage",
+      "name": "Road to Rage",
+      "installType": "zip",
+      "downloads": [
+        "https://iamtalon.me/games/rtr_ultimate.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\rtr_Ultimate\\trtr.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "run-for-your-life",
+      "name": "Run For Your Life",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/rfyl_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\run for your life\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/run",
+        "for",
+        "your",
+        "life"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "sarah-and-the-castle-of-witchcraft-and-wizardry",
+      "name": "Sarah and the Castle of Witchcraft and Wizardry",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.pcs-games.net/Sarah10.exe",
+        "http://www.pcs-games.net/Sarah-Patch4.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\Sarah and the Castle of Witchcraft and Wizardry 10\\scw.exe",
+      "silentArgs": "/sp- /verysilent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "scramble",
+      "name": "Scramble!",
+      "installType": "zip",
+      "downloads": [
+        "https://stevend.net/downloads/scramble_win32.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\scramble_win32\\scramble.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "Note: When you first start the game, it will say that tts initialization failed. Please answer that you do not want to attempt initialization of tts when the game starts to allow easy speech through speech dispatcher."
+    },
+    {
+      "id": "screaming-strike-2",
+      "name": "Screaming Strike 2",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.nyanchangames.com/softs/screamingStrike2.exe"
+      ],
+      "launcherExe": "c:\\nyanchangame\\Screaming Strike 2\\play.exe",
+      "silentArgs": "&",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "fakejapanese"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "scrolling-battles",
+      "name": "Scrolling Battles",
+      "installType": "zip",
+      "downloads": [
+        "https://stormgames.wolfe.casa/downloads/Tolk.dll"
+      ],
+      "launcherExe": "c:\\Program Files\\sbrw\\sb.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/sbrw"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "sequence-storm",
+      "name": "Sequence Storm",
+      "installType": "zip",
+      "downloads": [
+        "https://stormgames.wolfe.casa/downloads/sequencestorm-settings.json"
+      ],
+      "launcherExe": "c:\\Program Files\\sequence-storm\\SequenceStorm.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/sequence-storm"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "shades-of-doom-1-2",
+      "name": "Shades of Doom 1.2",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://gmagames.com/sod1208.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\Shades of Doom 1.2\\sod.exe",
+      "silentArgs": "/sp- /verysilent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "shades-of-doom",
+      "name": "Shades of Doom",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.gmagames.com/sod20024.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Shades of Doom 2.0\\sod.exe",
+      "silentArgs": "/silent",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "shadow-line",
+      "name": "Shadow Line",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.mm-galabo.com/sr/Download_files_srfv/shadowrine_fullvoice3.171.exe",
+        "https://raw.githubusercontent.com/LordLuceus/sr-english-localization/master/language_en.dat"
+      ],
+      "launcherExe": "",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": "Please set the language to English when the game opens. Go to options and press enter. Press down arrow 5 times and press enter. Press down arrow 1 time and press enter. Press up arrow 2 times and press enter. If everything worked as expected you should be back on the game menu and speech should work."
+    },
+    {
+      "id": "shooter",
+      "name": "Shooter",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\shooter\\Shooter.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/shooter"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "shooter-rw",
+      "name": "Shooter_rw",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\shooter_rw\\Shooter.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/shooter_rw"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "side-party",
+      "name": "Side Party",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\Side Party\\SideParty.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/Side",
+        "Party"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "silver-dollar",
+      "name": "Silver Dollar",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://download.dracoent.com/Windows/SilverDollarSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\Silver Dollar\\SilverDollarGui.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "cp",
+        "-fv"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "simple-fighter",
+      "name": "Simple Fighter",
+      "installType": "7z",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\simple fighter\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files/simple",
+        "fighter",
+        "fighter.exe"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "skateboarder-pro",
+      "name": "Skateboarder Pro",
+      "installType": "zip",
+      "downloads": [
+        "https://tunmi13.com/projects/sb_pro_rw.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\sb_pro_rw\\sb_pro.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "sapi"
+      ],
+      "usesSapi": true,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "sketchbook",
+      "name": "Sketchbook",
+      "installType": "zip",
+      "downloads": [
+        "http://sbyw.games/SBYW/SBYW.zip",
+        "http://sbyw.games/SBYW/sounds.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\sketchbook\\SBYW.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "mv",
+        "-v"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "slender-lost-vision",
+      "name": "Slender Lost Vision",
+      "installType": "zip",
+      "downloads": [
+        "https://www.iamtalon.me/games/slender.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\slender\\slender.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "smashathon",
+      "name": "Smashathon",
+      "installType": "zip",
+      "downloads": [
+        "https://agarchive.net/games/lworks/Smashathon0.02.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\Smashathon0.02\\smashathon.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "sonic-zoom",
+      "name": "Sonic Zoom",
+      "installType": "zip",
+      "downloads": [
+        "http://wwwx.cs.unc.edu/Research/assist/et/projects/SonicZoom/soniczoom11.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\Sonic Zoom\\SonicZoom.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "sonic-the-hedgehog",
+      "name": "Sonic the Hedgehog",
+      "installType": "7z",
+      "downloads": [
+        "https://www.agarchive.net/games/jeqoconGames/sonic%20the%20hedgehog.7z"
+      ],
+      "launcherExe": "c:\\Program Files\\Sonic the Hedgehog\\sth.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files/Sonic",
+        "the",
+        "Hedgehog",
+        "hedgehog.7z"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "space-defender",
+      "name": "Space Defender",
+      "installType": "zip",
+      "downloads": [
+        "http://tunmi13.ddns.net/projects/space_defender.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\space_defender\\sdefender.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "star-trek-final-conflict",
+      "name": "Star Trek Final Conflict",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://agarchive.net/games/USA/star%20trek%20final%20conflict%20Setup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\USA Games\\Final Conflict\\stfc.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "trek",
+        "final",
+        "conflict",
+        "Setup.exe",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "super-deekout",
+      "name": "Super Deekout",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.danielzingaro.com/superdeekout_setup.exe",
+        "http://www.danielzingaro.com/sd_full.exe"
+      ],
+      "launcherExe": "c:\\Program Files\\Super Deekout\\super.exe",
+      "silentArgs": "&",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "Super Deekout needs some information before it will run."
+    },
+    {
+      "id": "super-dogs-bone-hunt",
+      "name": "Super Dogs Bone Hunt",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.pcs-games.net/SBH11.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\SuperDog's Bone Hunt\\sbh.exe",
+      "silentArgs": "/sp- /silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "super-egg-hunt",
+      "name": "Super Egg Hunt",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://l-works.net/files/superegghuntsetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Lworks\\super egg hunt\\superegghunt.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "super-liam",
+      "name": "Super Liam",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://files.l-works.net/superliamsetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\lWorks\\Super Liam\\sl.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "super-mario-bros",
+      "name": "Super Mario Bros",
+      "installType": "7z",
+      "downloads": [
+        "https://www.agarchive.net/games/jeqoconGames/super%20mario%20bros.7z"
+      ],
+      "launcherExe": "c:\\Program Files\\Super Mario Bros\\Mario.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files/Super",
+        "Mario",
+        "Bros",
+        "mario",
+        "bros.7z"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "swamp",
+      "name": "Swamp",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/Swamp.zip",
+        "https://www.kaldobsky.com/audiogames/SwampPatch.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\swamp\\Swamp.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "dx8vb",
+        "quartz",
+        "vb6run"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "swamp2",
+      "name": "Swamp2",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/swamp2.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\swamp2\\swamp2.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "download",
+        "https://www.kaldobsky.com/audiogames/swamp2.zip"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": "This game has native support for NVDA, but it is not the default. To set it up so that it will talk to you, you need to press the tab key immediately after you launch the game."
+    },
+    {
+      "id": "tactical-battle",
+      "name": "Tactical Battle",
+      "installType": "zip",
+      "downloads": [
+        "https://blindgamers.com/downloads/Tactical%20Battle%20Dev.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\Tactical Battle\\Tactical Battle.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "LC_ALL=C",
+        "DISPLAY=",
+        "winetricks",
+        "-q",
+        "dotnet462"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "tarot-assistant",
+      "name": "Tarot Assistant",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/tarot.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\Tarot Assistant\\TarotAssistant.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "technoshock",
+      "name": "Technoshock",
+      "installType": "zip",
+      "downloads": [
+        "http://tiflocomp.ru/download/games/technoshock_140b_en.zip",
+        "http://tiflocomp.ru/download/games/technoshock140b_en_update.zip"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Tiflocomp Games\\Technoshock\\ts.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "tekken-3",
+      "name": "Tekken 3",
+      "installType": "archive",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\Tekken 3 Access\\Play Tekken 3 Access.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "if",
+        "!",
+        "tekkenSetupOutput=\"$(python3",
+        "install"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "Tekken 3 Tekken 3 disc image Tekken 3 release Tekken 3 installation"
+    },
+    {
+      "id": "ten-pin-alley",
+      "name": "Ten Pin Alley",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://download.dracoent.com/Windows/classic/TPAXPSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\Ten Pin Alley\\tpa.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "terroformers",
+      "name": "Terroformers",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://terraformers.nu/terraformers-install1.03.exe",
+        "https://terraformers.nu/pinTFLicKey.txt.zip"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Terraformers\\Game.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "download",
+        "https://terraformers.nu/terraformers-install1.03.exe"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "the-blind-swordsman",
+      "name": "The Blind Swordsman",
+      "installType": "zip",
+      "downloads": [
+        "https://www.agarchive.net/games/other/the%20blind%20swordsmanPC.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\TheBlindSwordsman.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files",
+        "blind",
+        "swordsmanPC.zip"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "the-great-toy-robbery",
+      "name": "The Great Toy Robbery",
+      "installType": "installer_exe",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files (x86)\\Lworks\\The Great Toy Robbery\\tgtr.exe",
+      "silentArgs": "/silent",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "dsound",
+        "directmusic"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "the-vale",
+      "name": "The Vale",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\the-vale\\TheVale.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/the-vale"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "they-ll-come-from-the-moon",
+      "name": "They'll Come from the Moon",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\tcftm\\They'll Come from the Moon!.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/tcftm"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": "When the game launches, press the enter key to load the game which will begin to speak."
+    },
+    {
+      "id": "thief",
+      "name": "Thief",
+      "installType": "zip",
+      "downloads": [
+        "http://oriolgomez.com/games/thief_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\thief\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/thief"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "three-d-velocity",
+      "name": "Three D velocity",
+      "installType": "zip",
+      "downloads": [
+        "https://github.com/munawarb/Three-D-Velocity-Binaries/archive/master.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\Three-D-Velocity-Binaries-master\\tdv.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "sapi",
+        "vcrun2008",
+        "gdiplus",
+        "xact",
+        "dotnet48",
+        "xna40"
+      ],
+      "usesSapi": true,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "tomb-hunter",
+      "name": "Tomb Hunter",
+      "installType": "7z",
+      "downloads": [
+        "http://masonasons.me/softs/th_freeware_password_is_tombhunter.7z"
+      ],
+      "launcherExe": "c:\\Program Files\\Tomb Hunter\\th.exe",
+      "silentArgs": "",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files/Tomb",
+        "Hunter",
+        "-ptombhunter"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "top-speed-2",
+      "name": "Top Speed 2",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://users.pandora.be/playinginthedark/downloads/Tspeed_2.00.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Playing in the dark\\Top Speed 2\\TopSpeed.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "top-speed-3",
+      "name": "Top Speed 3",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://github.com/PlayingintheDark/TopSpeed/releases/download/h/Tspeed_3.0.3.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Playing in the dark\\Top Speed 3\\TopSpeed.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "directplay"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "toy-mania",
+      "name": "Toy Mania",
+      "installType": "7z",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\ToyMania\\tm.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/Program",
+        "Files/ToyMania",
+        "-pGrateCollector"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "traders-of-known-space",
+      "name": "Traders of Known Space",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.valiantgalaxy.com/tks/tradersOfKnownSpace0.0.0.5Installer.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\VGA\\TKS\\tradersOfKnownSpace.exe",
+      "silentArgs": "/silent",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "triple-triad",
+      "name": "Triple Triad",
+      "installType": "zip",
+      "downloads": [
+        "https://www.kaldobsky.com/audiogames/tripletriad.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\Triple Triad\\TripleTriad.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "troopanum2",
+      "name": "Troopanum2",
+      "installType": "installer_exe",
+      "downloads": [
+        "https://www.agarchive.net/games/bsc/Troopanum2Setup.exe",
+        "https://www.agarchive.net/games/bsc/BSC%20unlock%20code%20generator.7z"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Troopanum 2.0\\troop.exe",
+      "silentArgs": "/silent &",
+      "winVer": "win10",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "tube-sim",
+      "name": "Tube Sim",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://www.ndadamson.com/downloads/TubeSim1_1_Install.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\NASoft\\TubeSim\\tsMain.exe",
+      "silentArgs": "/silent &",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "/silent",
+        "&"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "ultimate-soundoku",
+      "name": "Ultimate SounDoku",
+      "installType": "installer_exe",
+      "downloads": [
+        "http://download.dracoent.com/Windows/classic/USSetup.exe"
+      ],
+      "launcherExe": "c:\\Program Files (x86)\\Draconis Entertainment\\Ultimate Soundoku\\soundoku.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "vb6run",
+        "dx8vb",
+        "quartz"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "undead-assault",
+      "name": "Undead Assault",
+      "installType": "zip",
+      "downloads": [
+        "http://undead-assault.com/static/files/public/undead_assault.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\undead_assault\\Undead Assault.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/undead_assault"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": true,
+      "notes": ""
+    },
+    {
+      "id": "vip-mud",
+      "name": "VIP Mud",
+      "installType": "installer_exe",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files (x86)\\VIPMud 2.0\\vipmud2.exe",
+      "silentArgs": "/silent",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "sapi",
+        "vb6run",
+        "dx8vb"
+      ],
+      "usesSapi": true,
+      "usesTolkOrNvda": false,
+      "notes": "When you first launch VIP Mud You will be presented with several inaccessible dialogs. To bypass these dialogs, press alt+o, then press enter until speech starts. To be sure that each new dialog has had time to complete, wait a second between each press of enter. In each subsequent launch, you will need to hit enter a couple times before it starts speaking."
+    },
+    {
+      "id": "villains-from-beyond",
+      "name": "Villains From Beyond",
+      "installType": "zip",
+      "downloads": [
+        "https://ipfs.stormux.org/ipfs/QmWx271xuk3Mv9XTBoVu5BDJvXFZdasawC2nhtV21WAaUU?filename=villains_en.zip"
+      ],
+      "launcherExe": "c:\\Program Files\\villains from beyond\\game.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/villains",
+        "from",
+        "beyond"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "warsim",
+      "name": "Warsim",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\Warsim\\Warsim.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/Warsim/",
+        "Full",
+        "Game.zip"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "wave-of-the-undead",
+      "name": "Wave of the Undead",
+      "installType": "installer_exe",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files (x86)\\Wave Of The Undead\\wave_of_the_undead.exe",
+      "silentArgs": "&",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "wine",
+        "&"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "world-of-war",
+      "name": "World of War",
+      "installType": "7z",
+      "downloads": [
+        "https://www.agarchive.net/games/nyanchan/world%20of%20war%20English.7z"
+      ],
+      "launcherExe": "c:\\nyanchangame\\world of war English\\world of war.exe",
+      "silentArgs": "",
+      "winVer": "win7",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "7z",
+        "Extracting",
+        "game",
+        "files...",
+        "x",
+        "-o\"$WINEPREFIX/drive_c/nyanchangame",
+        "of",
+        "war",
+        "English.7z"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    },
+    {
+      "id": "haunted-party",
+      "name": "haunted Party",
+      "installType": "zip",
+      "downloads": [],
+      "launcherExe": "c:\\Program Files\\hp\\hp.exe",
+      "silentArgs": "",
+      "winVer": "win8",
+      "wineArch": "win64",
+      "winetricks": [
+        "install_with_progress",
+        "unzip",
+        "Extracting",
+        "game",
+        "files...",
+        "-d",
+        "Files/"
+      ],
+      "usesSapi": false,
+      "usesTolkOrNvda": false,
+      "notes": ""
+    }
+  ]
+}

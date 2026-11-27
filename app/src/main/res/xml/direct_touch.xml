@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<direct-touch>
+    <!-- SandFly Direct Touch: only the Play Pad view receives direct touch while a game is active. -->
+    <area state="playing" view="@id/dev_nvgt_direct_touch_region" />
+</direct-touch>
