@@ -239,7 +239,13 @@ public abstract class GPUInformation {
 
 
     public static boolean isAdrenoGPU(Context context) {
-        return getRenderer(null, context).toLowerCase().contains("adreno");
+        // Prefer the safe cached EGL renderer query over native Vulkan getRenderer(null, context),
+        // whose vkDestroyInstance teardown can SIGABRT on non-Adreno / emulator Vulkan drivers.
+        String eglRenderer = getRenderer(context);
+        if (eglRenderer != null && !eglRenderer.isEmpty()) {
+            return eglRenderer.toLowerCase(Locale.ENGLISH).contains("adreno");
+        }
+        return getRenderer(null, context).toLowerCase(Locale.ENGLISH).contains("adreno");
     }
 
     public static boolean isDriverSupported(String driverName, Context context) {

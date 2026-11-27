@@ -279,7 +279,7 @@ object LinuxNativeRuntime {
             val bridgePort = VoxDeckSpeechBridgeServer.start()
             val ssipPort = VoxDeckSsipServer.start()
             val staged = VoxDeckLinuxSpeechShim.stage(context)
-            val spdSay = File(staged.binDir, "spd-say")
+            val spdSay = staged.nativeBinary ?: File(staged.binDir, "spd-say")
             val env = VoxDeckLinuxSpeechShim.buildEnvironment(
                 staged = staged,
                 bridgePort = bridgePort,

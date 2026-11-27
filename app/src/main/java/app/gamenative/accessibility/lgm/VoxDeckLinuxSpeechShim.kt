@@ -13,15 +13,28 @@ import timber.log.Timber
 object VoxDeckLinuxSpeechShim {
 
     private const val ASSET_ROOT = "voxdeck/linux-speech"
+    const val NATIVE_SPDSAY_LIB_NAME = "libvoxdeck_spdsay.so"
 
     data class StagedShim(
         val rootDir: File,
         val binDir: File,
         val pythonDir: File,
+        val nativeBinary: File? = null,
     )
 
     fun shimRootDir(context: Context): File =
         File(context.filesDir, "VoxDeck/LinuxSpeechShim").apply { mkdirs() }
+
+    /**
+     * Resolves the SELinux-executable ARM64 spd-say binary packaged in jniLibs
+     * (nativeLibraryDir/libvoxdeck_spdsay.so), which Android 10+ (W^X / targetSdk>=29)
+     * permits executing directly unlike binaries extracted into writable filesDir.
+     */
+    fun resolveNativeSpdSay(context: Context): File? {
+        val nativeDir = context.applicationInfo?.nativeLibraryDir ?: return null
+        val candidate = File(nativeDir, NATIVE_SPDSAY_LIB_NAME)
+        return candidate.takeIf { it.isFile }
+    }
 
     /**
      * Stages native ARM64 spd-say, espeak, espeak-ng, and the drop-in Python speechd
@@ -32,20 +45,18 @@ object VoxDeckLinuxSpeechShim {
         val binDir = File(root, "bin").apply { mkdirs() }
         val pythonSpeechdDir = File(root, "python/speechd").apply { mkdirs() }
 
-        val spdSayBin = File(binDir, "spd-say")
-        val copiedNative = copyAsset(context, "$ASSET_ROOT/bin/spd-say", spdSayBin)
-        if (!copiedNative) {
-            writeFallbackShellShim(spdSayBin)
-        }
-        spdSayBin.setExecutable(true, false)
-
-        // Provide espeak and espeak-ng shims backed by the same bridge binary/script.
-        for (alias in listOf("espeak", "espeak-ng")) {
+        val nativeBin = resolveNativeSpdSay(context)
+        for (alias in listOf("spd-say", "espeak", "espeak-ng")) {
             val target = File(binDir, alias)
-            if (copiedNative) {
-                copyAsset(context, "$ASSET_ROOT/bin/spd-say", target)
+            if (nativeBin != null) {
+                if (!createSymlink(nativeBin, target)) {
+                    writeNativeExecWrapper(nativeBin, target)
+                }
             } else {
-                writeFallbackShellShim(target)
+                val copied = copyAsset(context, "$ASSET_ROOT/bin/spd-say", target)
+                if (!copied) {
+                    writeFallbackShellShim(target)
+                }
             }
             target.setExecutable(true, false)
         }
@@ -60,8 +71,17 @@ object VoxDeckLinuxSpeechShim {
         if (imageFsBin.parentFile?.isDirectory == true) {
             runCatching {
                 imageFsBin.mkdirs()
-                spdSayBin.copyTo(File(imageFsBin, "spd-say"), overwrite = true).setExecutable(true, false)
-                File(binDir, "espeak-ng").copyTo(File(imageFsBin, "espeak-ng"), overwrite = true).setExecutable(true, false)
+                for (alias in listOf("spd-say", "espeak-ng")) {
+                    val dest = File(imageFsBin, alias)
+                    if (nativeBin != null) {
+                        if (!createSymlink(nativeBin, dest)) {
+                            writeNativeExecWrapper(nativeBin, dest)
+                        }
+                    } else {
+                        File(binDir, alias).copyTo(dest, overwrite = true)
+                    }
+                    dest.setExecutable(true, false)
+                }
             }
         }
 
@@ -69,7 +89,33 @@ object VoxDeckLinuxSpeechShim {
             rootDir = root,
             binDir = binDir,
             pythonDir = File(root, "python"),
+            nativeBinary = nativeBin,
         )
+    }
+
+    private fun createSymlink(target: File, link: File): Boolean {
+        return try {
+            if (link.exists() || isSymlink(link)) {
+                link.delete()
+            }
+            android.system.Os.symlink(target.absolutePath, link.absolutePath)
+            true
+        } catch (e: Throwable) {
+            Timber.d(e, "[VoxDeckLinuxSpeech] Symlink %s -> %s failed, using wrapper", link, target)
+            false
+        }
+    }
+
+    private fun isSymlink(file: File): Boolean {
+        return runCatching {
+            android.system.Os.lstat(file.absolutePath)
+            true
+        }.getOrDefault(false)
+    }
+
+    private fun writeNativeExecWrapper(nativeBin: File, wrapper: File) {
+        wrapper.parentFile?.mkdirs()
+        wrapper.writeText("#!/system/bin/sh\nexec \"${nativeBin.absolutePath}\" \"\$@\"\n")
     }
 
     /**
