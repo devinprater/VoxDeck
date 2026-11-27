@@ -81,3 +81,5 @@ app/src/main/cpp/third_party/SDL2/
 
 # VoxDeck native bridge build scratch outputs (runtime copies live in app/src/main/assets/voxdeck/)
 native/*/out/
+!app/src/main/assets/voxdeck/linux-speech/bin/
+!app/src/main/assets/voxdeck/linux-speech/bin/**
