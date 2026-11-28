@@ -117,6 +117,7 @@ fun VoxDeckAccessibleHomeScreen(
     var libraryStatusMessage by remember { mutableStateOf("") }
     var pendingExePickItem by remember { mutableStateOf<LibraryItem?>(null) }
     var pendingExeCandidates by remember { mutableStateOf<List<String>>(emptyList()) }
+    var showHelpDialog by rememberSaveable { mutableStateOf(false) }
 
     val folderPicker = rememberCustomGameFolderPicker(
         onPathSelected = { selectedPath ->
@@ -143,16 +144,32 @@ fun VoxDeckAccessibleHomeScreen(
                         style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.semantics { heading() },
                     )
-                    TextButton(
-                        onClick = onSwitchToClassicView,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Classic visual view"
-                        },
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = "Classic View",
-                            modifier = Modifier.clearAndSetSemantics {},
-                        )
+                        TextButton(
+                            onClick = { showHelpDialog = true },
+                            modifier = Modifier.semantics {
+                                contentDescription = "Help: controls and gestures"
+                            },
+                        ) {
+                            Text(
+                                text = "Help",
+                                modifier = Modifier.clearAndSetSemantics {},
+                            )
+                        }
+                        TextButton(
+                            onClick = onSwitchToClassicView,
+                            modifier = Modifier.semantics {
+                                contentDescription = "Classic visual view"
+                            },
+                        ) {
+                            Text(
+                                text = "Classic View",
+                                modifier = Modifier.clearAndSetSemantics {},
+                            )
+                        }
                     }
                 }
 
@@ -281,6 +298,7 @@ fun VoxDeckAccessibleHomeScreen(
                     onSignInAmazon = { context.startActivity(Intent(context, AmazonOAuthActivity::class.java)) },
                     onOpenDownloads = onDownloadsClick,
                     onOpenSettings = { onNavigateRoute(PluviaScreen.Settings.route) },
+                    onOpenHelp = { showHelpDialog = true },
                     onTestSpeech = {
                         VoxDeckSpeechRouter.init(context)
                         val backend = VoxDeckSpeechRouter.activeBackend().name
@@ -341,6 +359,12 @@ fun VoxDeckAccessibleHomeScreen(
                     Text("Cancel")
                 }
             },
+        )
+    }
+
+    if (showHelpDialog) {
+        VoxDeckHelpDialog(
+            onDismiss = { showHelpDialog = false },
         )
     }
 
@@ -672,6 +696,7 @@ private fun AccessibleStoresAndSettingsTab(
     onSignInAmazon: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenHelp: () -> Unit,
     onTestSpeech: () -> Unit,
     onSwitchToClassicView: () -> Unit,
 ) {
@@ -737,6 +762,11 @@ private fun AccessibleStoresAndSettingsTab(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Game Speech Output: ${preferredBackend.label}")
+            }
+        }
+        item {
+            OutlinedButton(onClick = onOpenHelp, modifier = Modifier.fillMaxWidth()) {
+                Text("Controls & Gestures Help")
             }
         }
         item {

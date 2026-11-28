@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -81,6 +83,7 @@ fun VoxDeckGameOverlay(
     var showPauseDialog by remember { mutableStateOf(false) }
     var showTextDialog by remember { mutableStateOf(false) }
     var showHistoryDialog by remember { mutableStateOf(false) }
+    var showHelpDialog by remember { mutableStateOf(false) }
 
     val keySink = remember(xServerProvider) {
         VoxDeckXServerKeySink(
@@ -102,7 +105,8 @@ fun VoxDeckGameOverlay(
         !isGameNativeMenuOpen &&
         !showPauseDialog &&
         !showTextDialog &&
-        !showHistoryDialog
+        !showHistoryDialog &&
+        !showHelpDialog
 
     DisposableEffect(context) {
         VoxDeckSpeechRouter.init(context)
@@ -230,6 +234,10 @@ fun VoxDeckGameOverlay(
                 showPauseDialog = false
                 showHistoryDialog = true
             },
+            onOpenHelp = {
+                showPauseDialog = false
+                showHelpDialog = true
+            },
             onTestSpeech = {
                 val backend = VoxDeckSpeechRouter.activeBackend().name
                 val port = VoxDeckSpeechBridgeServer.activePort
@@ -274,6 +282,12 @@ fun VoxDeckGameOverlay(
             onDismiss = { showHistoryDialog = false },
         )
     }
+
+    if (showHelpDialog) {
+        app.gamenative.accessibility.ui.VoxDeckHelpDialog(
+            onDismiss = { showHelpDialog = false },
+        )
+    }
 }
 
 @Composable
@@ -285,6 +299,7 @@ private fun VoxDeckPauseDialog(
     onOpenTextEntry: () -> Unit,
     onRepeatSpeech: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenHelp: () -> Unit,
     onTestSpeech: () -> Unit,
     onOpenGameNativeMenu: () -> Unit,
     onHideOverlay: () -> Unit,
@@ -300,7 +315,10 @@ private fun VoxDeckPauseDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            ) {
                 Text(
                     text = "Current input mode: ${currentMode.label}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -325,6 +343,9 @@ private fun VoxDeckPauseDialog(
                 }
                 OutlinedButton(onClick = onOpenHistory, modifier = Modifier.fillMaxWidth()) {
                     Text("Speech History")
+                }
+                OutlinedButton(onClick = onOpenHelp, modifier = Modifier.fillMaxWidth()) {
+                    Text("Controls & Gestures Help")
                 }
                 OutlinedButton(onClick = onTestSpeech, modifier = Modifier.fillMaxWidth()) {
                     Text("Test Speech Bridge")
