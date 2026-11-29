@@ -4,11 +4,17 @@ import android.content.Context
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.util.concurrent.TimeUnit
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.libarchive.Archive
+import me.zhanghai.android.libarchive.ArchiveEntry
+import me.zhanghai.android.libarchive.ArchiveException
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
 import timber.log.Timber
 
@@ -200,7 +206,7 @@ object AudiogameInstaller {
                     }
                     lower.endsWith(".7z") -> {
                         onProgress("Extracting ${file.name}")
-                        extractSevenZSafely(file, targetDir)
+                        extractSevenZSafely(context, file, targetDir)
                     }
                     lower.endsWith(".exe") || lower.endsWith(".msi") -> {
                         onProgress("Staging installer ${file.name}")
@@ -249,44 +255,62 @@ object AudiogameInstaller {
         destination: File,
         onPercent: (Int) -> Unit,
     ) {
-        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-            instanceFollowRedirects = true
-            connectTimeout = 15_000
-            readTimeout = 30_000
-            setRequestProperty("User-Agent", "VoxDeck/0.1 (Android)")
-        }
-        try {
-            val code = conn.responseCode
-            if (code !in 200..299) {
-                throw IllegalStateException("HTTP $code for $urlStr")
+        // HttpURLConnection follows same-protocol redirects on its own but
+        // refuses http <-> https hops (it hands back the 301 instead), and
+        // several catalog hosts now redirect http to https. Follow those
+        // redirects manually, up to a small hop limit.
+        var currentUrl = urlStr
+        var redirects = 0
+        while (true) {
+            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = true
+                connectTimeout = 15_000
+                readTimeout = 30_000
+                setRequestProperty("User-Agent", "VoxDeck/0.1 (Android)")
             }
-            val total = conn.contentLengthLong
-            var readTotal = 0L
-            var lastMilestone = -1
-            val tmp = File(destination.parentFile, "${destination.name}.part")
-            BufferedInputStream(conn.inputStream).use { input ->
-                FileOutputStream(tmp).use { output ->
-                    val buf = ByteArray(16_384)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n <= 0) break
-                        output.write(buf, 0, n)
-                        readTotal += n
-                        if (total > 0) {
-                            val pct = ((readTotal * 100L) / total).toInt().coerceIn(0, 100)
-                            val milestone = (pct / 25) * 25
-                            if (milestone > lastMilestone && milestone in 25..100) {
-                                lastMilestone = milestone
-                                onPercent(milestone)
+            try {
+                val code = conn.responseCode
+                if (code in REDIRECT_CODES) {
+                    val location = conn.getHeaderField("Location")
+                    if (location.isNullOrBlank() || redirects >= MAX_DOWNLOAD_REDIRECTS) {
+                        throw IllegalStateException("HTTP " + code + " for " + urlStr)
+                    }
+                    redirects++
+                    currentUrl = URL(URL(currentUrl), location).toString()
+                    continue
+                }
+                if (code !in 200..299) {
+                    throw IllegalStateException("HTTP " + code + " for " + urlStr)
+                }
+                val total = conn.contentLengthLong
+                var readTotal = 0L
+                var lastMilestone = -1
+                val tmp = File(destination.parentFile, destination.name + ".part")
+                BufferedInputStream(conn.inputStream).use { input ->
+                    FileOutputStream(tmp).use { output ->
+                        val buf = ByteArray(16_384)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n <= 0) break
+                            output.write(buf, 0, n)
+                            readTotal += n
+                            if (total > 0) {
+                                val pct = ((readTotal * 100L) / total).toInt().coerceIn(0, 100)
+                                val milestone = (pct / 25) * 25
+                                if (milestone > lastMilestone && milestone in 25..100) {
+                                    lastMilestone = milestone
+                                    onPercent(milestone)
+                                }
                             }
                         }
                     }
                 }
+                if (destination.exists()) destination.delete()
+                tmp.renameTo(destination)
+                return
+            } finally {
+                conn.disconnect()
             }
-            if (destination.exists()) destination.delete()
-            tmp.renameTo(destination)
-        } finally {
-            conn.disconnect()
         }
     }
 
@@ -325,7 +349,177 @@ object AudiogameInstaller {
         return m.groupValues[1]
     }
 
-    private fun extractSevenZSafely(archiveFile: File, targetDir: File) {
+    /**
+     * Extracts a .7z archive into [targetDir], refusing entries that would
+     * escape the target directory (zip-slip guard).
+     *
+     * Many audiogame .7z files are packed with the BCJ2 filter in deep
+     * coder cascades that only genuine 7-Zip code can decode: Apache
+     * Commons Compress rejects their multi-stream folders, libarchive
+     * reports them as damaged, and py7zr caps the filter cascade below
+     * what these archives use (all three verified against Bop It Emulator
+     * and Tomb Hunter, 2026-11-29). Extraction therefore prefers the
+     * bundled 7zz binary (official 7-Zip, cross-compiled for Android; see
+     * app/src/main/cpp/voxdeck7zz/README.md), then falls back to
+     * libarchive, then to Commons Compress.
+     */
+    private fun extractSevenZSafely(context: Context, archiveFile: File, targetDir: File) {
+        val tool = File(context.applicationInfo.nativeLibraryDir, SEVENZZ_LIB_NAME)
+        if (tool.isFile) {
+            try {
+                extractSevenZWithBundled7zz(tool, archiveFile, targetDir)
+                return
+            } catch (e: Exception) {
+                Timber.w(e, "[VoxDeckAGM] bundled 7zz failed for %s; trying libarchive", archiveFile.name)
+            }
+        }
+        try {
+            extractSevenZWithLibarchive(archiveFile, targetDir)
+        } catch (e: Exception) {
+            Timber.w(
+                e,
+                "[VoxDeckAGM] libarchive 7z extraction failed for %s; retrying with Commons Compress",
+                archiveFile.name,
+            )
+            extractSevenZWithCommonsCompress(archiveFile, targetDir)
+        }
+    }
+
+    private fun extractSevenZWithBundled7zz(tool: File, archiveFile: File, targetDir: File) {
+        val password = sevenZPasswordFor(archiveFile.name)
+        val listArgs = mutableListOf(tool.path, "l", "-slt")
+        if (password != null) listArgs += "-p" + password
+        listArgs += archiveFile.path
+        val paths = parseSevenZzListPaths(runSevenZz(listArgs))
+        if (paths.isEmpty()) throw IOException("7zz listed no entries in " + archiveFile.name)
+        for (entryPath in paths) {
+            if (isUnsafeSevenZPath(entryPath)) {
+                throw IOException("Unsafe 7z entry path: " + entryPath)
+            }
+        }
+        val extractArgs = mutableListOf(tool.path, "x", "-y", "-aoa", "-o" + targetDir.path)
+        if (password != null) extractArgs += "-p" + password
+        extractArgs += "--"
+        extractArgs += archiveFile.path
+        runSevenZz(extractArgs, okExitCodes = setOf(0, 1))
+    }
+
+    private fun runSevenZz(args: List<String>, okExitCodes: Set<Int> = setOf(0)): String {
+        val process = ProcessBuilder(args)
+            .redirectInput(ProcessBuilder.Redirect.from(File("/dev/null")))
+            .redirectErrorStream(true)
+            .start()
+        val output = StringBuilder()
+        val reader = Thread {
+            process.inputStream.bufferedReader().forEachLine { line ->
+                synchronized(output) {
+                    if (output.length < 8 * 1024 * 1024) output.appendLine(line)
+                }
+            }
+        }
+        reader.start()
+        if (!process.waitFor(SEVENZZ_TIMEOUT_MINUTES, TimeUnit.MINUTES)) {
+            process.destroyForcibly()
+            throw IOException("7zz timed out")
+        }
+        reader.join(5000)
+        val code = process.exitValue()
+        val text = output.toString()
+        if (code !in okExitCodes) {
+            throw IOException("7zz failed (" + code + "): " + text.trim().takeLast(500))
+        }
+        return text
+    }
+
+    /**
+     * Parses the entry paths out of 7zz l -slt output. Item blocks start
+     * after the ---------- separator line; each carries a Path = line.
+     */
+    internal fun parseSevenZzListPaths(listing: String): List<String> {
+        val itemsSection = listing.substringAfter("\n----------", "")
+        if (itemsSection.isEmpty()) return emptyList()
+        return itemsSection.lineSequence()
+            .filter { it.startsWith("Path = ") }
+            .map { it.removePrefix("Path = ").trim() }
+            .filter { it.isNotEmpty() }
+            .toList()
+    }
+
+    /** True when a 7z entry path would land outside the extraction root. */
+    internal fun isUnsafeSevenZPath(path: String): Boolean {
+        val normalized = path.replace(0x5C.toChar(), 0x2F.toChar())
+        if (normalized.startsWith("/")) return true
+        if (normalized.length >= 2 && normalized[1] == 0x3A.toChar()) return true
+        return normalized.split(0x2F.toChar()).any { it == ".." }
+    }
+
+    private fun extractSevenZWithLibarchive(archiveFile: File, targetDir: File) {
+        val canonicalRoot = targetDir.canonicalFile.path + File.separator
+        val password = sevenZPasswordFor(archiveFile.name)
+        val archive = try {
+            Archive.readNew()
+        } catch (e: LinkageError) {
+            throw IOException("libarchive is not available on this device", e)
+        }
+        try {
+            Archive.setCharset(archive, Charsets.UTF_8.name().toByteArray(Charsets.UTF_8))
+            Archive.readSupportFilterAll(archive)
+            Archive.readSupportFormat7zip(archive)
+            if (password != null) {
+                Archive.readAddPassphrase(archive, password.toByteArray(Charsets.UTF_8))
+            }
+            Archive.readOpenFileName(
+                archive,
+                archiveFile.absolutePath.toByteArray(Charsets.UTF_8),
+                1024L * 1024L,
+            )
+            val buffer = ByteBuffer.allocateDirect(1024 * 1024)
+            while (true) {
+                val entry = try {
+                    Archive.readNextHeader(archive)
+                } catch (e: ArchiveException) {
+                    if (e.code == Archive.ERRNO_EOF) break else throw e
+                }
+                if (entry == 0L) break
+                val entryName = ArchiveEntry.pathnameUtf8(entry)
+                    ?: ArchiveEntry.pathname(entry)?.toString(Charsets.UTF_8)
+                    ?: throw IOException("7z archive contains an entry without a path")
+                val outFile = File(targetDir, entryName)
+                if (!outFile.canonicalFile.path.startsWith(canonicalRoot)) {
+                    Timber.w("[VoxDeckAGM] Skipping unsafe 7z entry: %s", entryName)
+                    continue
+                }
+                when (ArchiveEntry.filetype(entry)) {
+                    ArchiveEntry.AE_IFDIR -> outFile.mkdirs()
+                    ArchiveEntry.AE_IFREG, 0 -> {
+                        outFile.parentFile?.mkdirs()
+                        FileOutputStream(outFile).use { out ->
+                            while (true) {
+                                buffer.clear()
+                                try {
+                                    Archive.readData(archive, buffer)
+                                } catch (e: ArchiveException) {
+                                    if (e.code == Archive.ERRNO_EOF) break else throw e
+                                }
+                                val read = buffer.position()
+                                if (read <= 0) break
+                                buffer.flip()
+                                while (buffer.hasRemaining()) {
+                                    out.channel.write(buffer)
+                                }
+                            }
+                        }
+                    }
+                    else -> Timber.w("[VoxDeckAGM] Skipping unsupported 7z entry type: %s", entryName)
+                }
+            }
+        } finally {
+            runCatching { Archive.readClose(archive) }
+            runCatching { Archive.readFree(archive) }
+        }
+    }
+
+    private fun extractSevenZWithCommonsCompress(archiveFile: File, targetDir: File) {
         val canonicalRoot = targetDir.canonicalFile.path + File.separator
         val password = sevenZPasswordFor(archiveFile.name)
         val sevenZ = if (password != null) {
@@ -359,6 +553,12 @@ object AudiogameInstaller {
             }
         }
     }
+
+    private const val MAX_DOWNLOAD_REDIRECTS = 5
+    private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
+
+    private const val SEVENZZ_LIB_NAME = "libvoxdeck7zz.so"
+    private const val SEVENZZ_TIMEOUT_MINUTES = 15L
 
     const val LAUNCHER_HINT_FILE = ".voxdeck_launcher"
 
