@@ -50,10 +50,12 @@ def resolve_vars(s: str, ipfs_map: dict[str, str], local_vars: dict[str, str]) -
 
 
 def parse_recipe(name: str, script: str, ipfs_map: dict[str, str]) -> dict:
-    # Collect simple variable assignments like foo="bar"
+    # Collect simple variable assignments like foo="bar" or foo=1.2.3
+    # (unquoted values must not start with $ or a quote, so runtime values
+    # like deleteMusic=$? are not mistaken for constants)
     local_vars: dict[str, str] = {}
-    for m in re.finditer(r'^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)="([^"\n]*)"', script, re.MULTILINE):
-        local_vars[m.group(1)] = m.group(2)
+    for m in re.finditer(r'^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(?:"([^"\n]*)"|([^\s"\'$][^\s"\']*))', script, re.MULTILINE):
+        local_vars[m.group(1)] = m.group(2) if m.group(2) is not None else m.group(3)
 
     # Extract download URLs (including line continuations)
     joined = re.sub(r'\\\r?\n\s*', ' ', script)

@@ -456,7 +456,7 @@
       "githubRepo": "",
       "githubTag": "",
       "githubAssetRegex": "",
-      "storeUrl": "https://github.com:hjozwiak/tintin-kallisti-pack",
+      "storeUrl": "https://github.com/hjozwiak/tintin-kallisti-pack",
       "steamAppId": "",
       "agmEquivalentId": "",
       "usesSpeechDispatcher": false,
@@ -532,7 +532,7 @@
       "githubRepo": "",
       "githubTag": "",
       "githubAssetRegex": "",
-      "storeUrl": "https://play.oriolgomez.com/",
+      "storeUrl": "https://origamez.itch.io/",
       "steamAppId": "",
       "agmEquivalentId": "",
       "usesSpeechDispatcher": false,
@@ -849,7 +849,7 @@
       ],
       "webUrl": "",
       "downloadUrls": [
-        "https://l-works.net/files/SuperLiam_linux.tar.gz"
+        "https://web.archive.org/web/20260412002235if_/https://l-works.net/files/SuperLiam_linux.tar.gz"
       ],
       "githubRepo": "",
       "githubTag": "",

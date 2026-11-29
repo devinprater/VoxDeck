@@ -192,7 +192,7 @@
       "name": "Axel Pong",
       "installType": "7z",
       "downloads": [
-        "https://axelek.pl/index/axel_pong.7z"
+        "https://web.archive.org/web/20260317220931if_/https://axelek.pl/index/axel_pong.7z"
       ],
       "launcherExe": "c:\\Program Files\\Axel Pong\\axel_pong.exe",
       "silentArgs": "",
@@ -1292,7 +1292,7 @@
       "name": "Bombercats",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/bombercats_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/bombercats.zip"
       ],
       "launcherExe": "c:\\Program Files\\bomvercats\\game.exe",
       "silentArgs": "",
@@ -1316,7 +1316,7 @@
       "name": "Bop It Emulator",
       "installType": "7z",
       "downloads": [
-        "http://www.masonasons.me/softs/BopItEmulator3.1PasswordIsBopIt.7z"
+        "https://web.archive.org/web/20260218012242if_/https://masonasons.me/softs/BopItEmulator3.1PasswordIsBopIt.7z"
       ],
       "launcherExe": "c:\\Program Files\\Bop It\\bop.exe",
       "silentArgs": "",
@@ -1654,7 +1654,7 @@
       "name": "Copter Mission",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/copter_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/copter%20mission.zip"
       ],
       "launcherExe": "c:\\Program Files\\copter mission\\game.exe",
       "silentArgs": "",
@@ -1726,7 +1726,7 @@
       "name": "Crime Hunter",
       "installType": "zip",
       "downloads": [
-        "http://masonasons.me/softs/CH2.0Win.zip"
+        "https://www.agarchive.net/games/mason/crimeHunter.zip"
       ],
       "launcherExe": "c:\\Program Files\\crime-hunter\\ch.exe",
       "silentArgs": "",
@@ -1769,7 +1769,7 @@
       "name": "Danger on the Wheel",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/wheel_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/danger%20on%20the%20wheel.zip"
       ],
       "launcherExe": "c:\\Program Files\\danger on the wheel\\game.exe",
       "silentArgs": "",
@@ -1816,7 +1816,7 @@
       "name": "Death on the Road",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/road_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/death%20on%20the%20road.zip"
       ],
       "launcherExe": "c:\\Program Files\\death on the road\\game.exe",
       "silentArgs": "",
@@ -1882,7 +1882,7 @@
       "name": "Dreamland",
       "installType": "installer_exe",
       "downloads": [
-        "https://scwl-1251129685.cos.ap-shanghai.myqcloud.com/dreamland/Win/DreamLandSetup.exe"
+        "https://web.archive.org/web/20220830201209if_/https://scwl-1251129685.cos.ap-shanghai.myqcloud.com/dreamland/Win/DreamLandSetup.exe"
       ],
       "launcherExe": "c:\\DreamLand\\DreamLand.exe",
       "silentArgs": "/VERYSILENT /NORESTART /DIR=\"C:\\DreamLand\" 2>&1 || true",
@@ -1905,7 +1905,7 @@
       "name": "Duck Hunt",
       "installType": "installer_exe",
       "downloads": [
-        "http://files.l-works.net/dhsetup.exe"
+        "https://www.agarchive.net/games/lworks/duck%20hunt%20setup.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\Lworks\\Duck Hunt\\duckhunt.exe",
       "silentArgs": "/silent",
@@ -2025,7 +2025,7 @@
       "name": "Endless Runner",
       "installType": "7z",
       "downloads": [
-        "http://www.masonasons.me/softs/EndlessRunner.7z"
+        "https://www.agarchive.net/games/mason/EndlessRunner.zip"
       ],
       "launcherExe": "c:\\Program Files\\Endless Runner\\runner.exe",
       "silentArgs": "",
@@ -2053,7 +2053,7 @@
       "name": "Entombed",
       "installType": "installer_exe",
       "downloads": [
-        "http://blind-games.com/newentombed/EntombedSetup.exe",
+        "https://web.archive.org/web/20250528110857if_/http://blind-games.com/newentombed/entombedsetup.exe",
         "https://download.microsoft.com/download/E/C/1/EC1B2340-67A0-4B87-85F0-74D987A27160/SSCERuntime-ENU.exe",
         "https://stormgames.wolfe.casa/downloads/Entombed.exe.config"
       ],
@@ -2080,7 +2080,7 @@
       "name": "Executioner's Rage",
       "installType": "zip",
       "downloads": [
-        "https://dl.tweesecake.app/rage/rage${gameVersion}.zip"
+        "https://dl.tweesecake.app/rage/rage2.4.1.zip"
       ],
       "launcherExe": "c:\\Program Files\\rage\\rage.exe",
       "silentArgs": "",
@@ -2147,7 +2147,7 @@
       "name": "Fuck That Bird",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/bird_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/fuck%20that%20bird.zip"
       ],
       "launcherExe": "c:\\Program Files\\fuck that bird\\game.exe",
       "silentArgs": "",
@@ -2173,7 +2173,7 @@
       "name": "GMA Tank Commander",
       "installType": "installer_exe",
       "downloads": [
-        "http://www.gmagames.com/gtc120.exe"
+        "https://web.archive.org/web/20231009212536if_/http://www.gmagames.com/gtc120.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\GMA Tank Commander\\gtc.exe",
       "silentArgs": "/silent &",
@@ -2235,7 +2235,7 @@
       "name": "Hammer of Glory",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/hammer_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/hammer.zip"
       ],
       "launcherExe": "c:\\Program Files\\hammer of glory\\game.exe",
       "silentArgs": "",
@@ -2303,7 +2303,7 @@
       "name": "Insect Therapy",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/insect_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/insect%20therapy.zip"
       ],
       "launcherExe": "c:\\Program Files\\insect therapy\\game.exe",
       "silentArgs": "",
@@ -2479,7 +2479,7 @@
       "name": "Lockpick",
       "installType": "installer_exe",
       "downloads": [
-        "http://files.l-works.net/lockpicksetup.exe"
+        "https://www.agarchive.net/games/lworks/lockpick%20setup.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\lWorks\\Lockpick\\lockpick.exe",
       "silentArgs": "/silent",
@@ -2498,7 +2498,7 @@
       "name": "Lone Wolf",
       "installType": "installer_exe",
       "downloads": [
-        "http://www.gmagames.com/lw350.exe"
+        "https://web.archive.org/web/20231009212633if_/http://www.gmagames.com/lw350.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\Lone Wolf\\lw.exe",
       "silentArgs": "/silent &",
@@ -2727,7 +2727,7 @@
       "name": "Pacman Talks",
       "installType": "installer_exe",
       "downloads": [
-        "http://www.gmagames.com/pmt101.exe"
+        "https://www.agarchive.net/games/pcs/pmt101.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\Pacman Talks\\pmt.exe",
       "silentArgs": "/sp- /silent",
@@ -3030,7 +3030,7 @@
       "name": "Rhythm Rage",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/rr_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/rhythm%20rage.zip"
       ],
       "launcherExe": "c:\\Program Files\\rhythm rage\\game.exe",
       "silentArgs": "",
@@ -3127,7 +3127,7 @@
       "name": "Run For Your Life",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/rfyl_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/run%20for%20your%20life.zip"
       ],
       "launcherExe": "c:\\Program Files\\run for your life\\game.exe",
       "silentArgs": "",
@@ -3154,8 +3154,8 @@
       "name": "Sarah and the Castle of Witchcraft and Wizardry",
       "installType": "installer_exe",
       "downloads": [
-        "http://www.pcs-games.net/Sarah10.exe",
-        "http://www.pcs-games.net/Sarah-Patch4.exe"
+        "https://www.agarchive.net/games/pcs/sarah10.exe",
+        "https://www.agarchive.net/games/pcs/sarah-Patch4.exe"
       ],
       "launcherExe": "c:\\Program Files\\Sarah and the Castle of Witchcraft and Wizardry 10\\scw.exe",
       "silentArgs": "/sp- /verysilent",
@@ -3264,7 +3264,7 @@
       "name": "Shades of Doom 1.2",
       "installType": "installer_exe",
       "downloads": [
-        "http://gmagames.com/sod1208.exe"
+        "https://www.agarchive.net/games/GMA/shades%20of%20doom%201208.exe"
       ],
       "launcherExe": "c:\\Program Files\\Shades of Doom 1.2\\sod.exe",
       "silentArgs": "/sp- /verysilent",
@@ -3283,7 +3283,7 @@
       "name": "Shades of Doom",
       "installType": "installer_exe",
       "downloads": [
-        "http://www.gmagames.com/sod20024.exe"
+        "https://www.agarchive.net/games/GMA/shades%20of%20doom%2020024.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\Shades of Doom 2.0\\sod.exe",
       "silentArgs": "/silent",
@@ -3516,7 +3516,7 @@
       "name": "Sonic Zoom",
       "installType": "zip",
       "downloads": [
-        "http://wwwx.cs.unc.edu/Research/assist/et/projects/SonicZoom/soniczoom11.zip"
+        "https://web.archive.org/web/20240817203301if_/http://wwwx.cs.unc.edu/Research/assist/et/projects/SonicZoom/soniczoom11.zip"
       ],
       "launcherExe": "c:\\Program Files\\Sonic Zoom\\SonicZoom.exe",
       "silentArgs": "",
@@ -3568,7 +3568,7 @@
       "name": "Space Defender",
       "installType": "zip",
       "downloads": [
-        "http://tunmi13.ddns.net/projects/space_defender.zip"
+        "https://tunmi13.com/projects/space_defender.zip"
       ],
       "launcherExe": "c:\\Program Files\\space_defender\\sdefender.exe",
       "silentArgs": "",
@@ -3635,7 +3635,7 @@
       "name": "Super Dogs Bone Hunt",
       "installType": "installer_exe",
       "downloads": [
-        "http://www.pcs-games.net/SBH11.exe"
+        "https://www.agarchive.net/games/pcs/super%20dog's%20bone%20hunt.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\SuperDog's Bone Hunt\\sbh.exe",
       "silentArgs": "/sp- /silent",
@@ -3673,7 +3673,7 @@
       "name": "Super Liam",
       "installType": "installer_exe",
       "downloads": [
-        "http://files.l-works.net/superliamsetup.exe"
+        "https://www.agarchive.net/games/lworks/super%20liam%20setup.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\lWorks\\Super Liam\\sl.exe",
       "silentArgs": "/silent",
@@ -3802,8 +3802,8 @@
       "name": "Technoshock",
       "installType": "zip",
       "downloads": [
-        "http://tiflocomp.ru/download/games/technoshock_140b_en.zip",
-        "http://tiflocomp.ru/download/games/technoshock140b_en_update.zip"
+        "https://www.agarchive.net/games/technoshock/technoshock%20setup.exe",
+        "https://www.agarchive.net/games/technoshock/technoshock%20update%20setup.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\Tiflocomp Games\\Technoshock\\ts.exe",
       "silentArgs": "",
@@ -3973,7 +3973,7 @@
       "name": "Thief",
       "installType": "zip",
       "downloads": [
-        "http://oriolgomez.com/games/thief_en.zip"
+        "https://www.agarchive.net/games/oriolGomez/thief.zip"
       ],
       "launcherExe": "c:\\Program Files\\thief\\game.exe",
       "silentArgs": "",
@@ -4020,7 +4020,7 @@
       "name": "Tomb Hunter",
       "installType": "7z",
       "downloads": [
-        "http://masonasons.me/softs/th_freeware_password_is_tombhunter.7z"
+        "https://web.archive.org/web/20260218004133if_/https://masonasons.me/softs/th_freeware_password_is_tombhunter.7z"
       ],
       "launcherExe": "c:\\Program Files\\Tomb Hunter\\th.exe",
       "silentArgs": "",
@@ -4047,7 +4047,7 @@
       "name": "Top Speed 2",
       "installType": "installer_exe",
       "downloads": [
-        "http://users.pandora.be/playinginthedark/downloads/Tspeed_2.00.exe"
+        "https://www.agarchive.net/games/playingInTheDark/top%20speed%202%20setup.exe"
       ],
       "launcherExe": "c:\\Program Files (x86)\\Playing in the dark\\Top Speed 2\\TopSpeed.exe",
       "silentArgs": "/silent",
@@ -4206,7 +4206,7 @@
       "name": "Undead Assault",
       "installType": "zip",
       "downloads": [
-        "http://undead-assault.com/static/files/public/undead_assault.zip"
+        "https://web.archive.org/web/20220903081734if_/https://undead-assault.com/static/files/public/undead_assault.zip"
       ],
       "launcherExe": "c:\\Program Files\\undead_assault\\Undead Assault.exe",
       "silentArgs": "",

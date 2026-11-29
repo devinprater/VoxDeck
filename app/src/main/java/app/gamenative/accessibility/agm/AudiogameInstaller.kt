@@ -9,6 +9,7 @@ import java.net.URL
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.apache.commons.compress.archivers.sevenz.SevenZFile
 import timber.log.Timber
 
 /**
@@ -137,10 +138,14 @@ object AudiogameInstaller {
     }
 
     internal fun filenameForUrl(url: String, fallback: String): String {
-        val fnIdx = url.indexOf("filename=")
-        if (fnIdx >= 0) {
-            val raw = url.substring(fnIdx + "filename=".length).substringBefore('&').trim()
-            if (raw.isNotEmpty()) return sanitizeFilename(raw)
+        // IPFS gateways name the payload with either ?filename= or ?file=
+        // (the Stormux ipfs.sh map uses ?file= for a few games, e.g. Bloodshed).
+        for (param in listOf("filename=", "file=")) {
+            val fnIdx = url.indexOf(param)
+            if (fnIdx >= 0) {
+                val raw = url.substring(fnIdx + param.length).substringBefore('&').trim()
+                if (raw.isNotEmpty()) return sanitizeFilename(raw)
+            }
         }
         val pathPart = url.substringBefore('?').substringAfterLast('/').trim()
         return if (pathPart.isNotEmpty()) sanitizeFilename(pathPart) else fallback
@@ -192,6 +197,10 @@ object AudiogameInstaller {
                     lower.endsWith(".zip") -> {
                         onProgress("Extracting ${file.name}")
                         extractZipSafely(file, targetDir)
+                    }
+                    lower.endsWith(".7z") -> {
+                        onProgress("Extracting ${file.name}")
+                        extractSevenZSafely(file, targetDir)
                     }
                     lower.endsWith(".exe") || lower.endsWith(".msi") -> {
                         onProgress("Staging installer ${file.name}")
@@ -300,6 +309,53 @@ object AudiogameInstaller {
                     }
                 }
                 zis.closeEntry()
+            }
+        }
+    }
+
+    /**
+     * Some AGM 7z archives are password-protected, with the password encoded
+     * in the archive's own filename - the audiogame-manager convention, e.g.
+     * "th_freeware_password_is_tombhunter.7z" or
+     * "BopItEmulator3.1PasswordIsBopIt.7z". Returns null when the filename
+     * carries no password.
+     */
+    internal fun sevenZPasswordFor(fileName: String): String? {
+        val m = Regex("(?i)password(?:_|\\s)?is(?:_|\\s)?([A-Za-z0-9]+)").find(fileName) ?: return null
+        return m.groupValues[1]
+    }
+
+    private fun extractSevenZSafely(archiveFile: File, targetDir: File) {
+        val canonicalRoot = targetDir.canonicalFile.path + File.separator
+        val password = sevenZPasswordFor(archiveFile.name)
+        val sevenZ = if (password != null) {
+            SevenZFile(archiveFile, password.toCharArray())
+        } else {
+            SevenZFile(archiveFile)
+        }
+        sevenZ.use { sevenZ ->
+            while (true) {
+                val entry = sevenZ.nextEntry ?: break
+                val outFile = File(targetDir, entry.name)
+                if (!outFile.canonicalFile.path.startsWith(canonicalRoot)) {
+                    Timber.w("[VoxDeckAGM] Skipping unsafe 7z entry: %s", entry.name)
+                    continue
+                }
+                if (entry.isDirectory) {
+                    outFile.mkdirs()
+                } else {
+                    outFile.parentFile?.mkdirs()
+                    FileOutputStream(outFile).use { out ->
+                        val buf = ByteArray(16_384)
+                        var remaining = entry.size
+                        while (remaining > 0) {
+                            val n = sevenZ.read(buf, 0, minOf(buf.size.toLong(), remaining).toInt())
+                            if (n <= 0) break
+                            out.write(buf, 0, n)
+                            remaining -= n
+                        }
+                    }
+                }
             }
         }
     }
