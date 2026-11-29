@@ -6,11 +6,89 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.security.SecureRandom
+import java.util.ArrayDeque
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONObject
 import timber.log.Timber
+
+/**
+ * Non-blocking, interrupt-aware queue between the TCP socket reader thread and
+ * synchronous Android speech Binder IPC (SandFly/BackTalk/Android TTS).
+ *
+ * When a `Cancel` or `Speak(interrupt = true)` arrives while an earlier speech IPC
+ * is in flight, any stale pending utterances are dropped immediately so rapid
+ * keyboard navigation never builds up a backlog.
+ */
+internal class VoxDeckSpeechDispatchQueue(
+    private val maxPending: Int = 64,
+) {
+    sealed class Command {
+        data object Cancel : Command()
+        data class Speak(
+            val text: String,
+            val interrupt: Boolean,
+            val hasRateOrVol: Boolean = false,
+            val rate: Float = 1.0f,
+            val volume: Float = 1.0f,
+        ) : Command()
+    }
+
+    private val lock = Object()
+    private val pending = ArrayDeque<Command>()
+    private var closed = false
+
+    fun enqueue(command: Command) {
+        synchronized(lock) {
+            if (closed) return
+            when (command) {
+                is Command.Cancel -> {
+                    pending.clear()
+                    pending.addLast(command)
+                }
+                is Command.Speak -> {
+                    if (command.interrupt) {
+                        pending.clear()
+                    } else {
+                        while (pending.size >= maxPending) {
+                            pending.removeFirst()
+                        }
+                    }
+                    pending.addLast(command)
+                }
+            }
+            lock.notifyAll()
+        }
+    }
+
+    fun takeNext(): Command? {
+        synchronized(lock) {
+            while (pending.isEmpty() && !closed) {
+                try {
+                    lock.wait()
+                } catch (_: InterruptedException) {
+                    return null
+                }
+            }
+            return if (pending.isEmpty()) null else pending.removeFirst()
+        }
+    }
+
+    fun pollImmediate(): Command? {
+        synchronized(lock) {
+            return if (pending.isEmpty()) null else pending.removeFirst()
+        }
+    }
+
+    fun close() {
+        synchronized(lock) {
+            closed = true
+            pending.clear()
+            lock.notifyAll()
+        }
+    }
+}
 
 /**
  * Localhost-only TCP JSON-lines speech bridge server (127.0.0.1:3458 by default).
@@ -33,6 +111,9 @@ object VoxDeckSpeechBridgeServer {
 
     @Volatile
     private var executor: ExecutorService? = null
+
+    @Volatile
+    private var dispatchQueue: VoxDeckSpeechDispatchQueue? = null
 
     @Volatile
     var activePort: Int = DEFAULT_PORT
@@ -60,10 +141,14 @@ object VoxDeckSpeechBridgeServer {
         activePort = socket.localPort
         running.set(true)
 
+        val queue = VoxDeckSpeechDispatchQueue()
+        dispatchQueue = queue
+
         val pool = Executors.newCachedThreadPool { r ->
             Thread(r, "voxdeck-speech-bridge").apply { isDaemon = true }
         }
         executor = pool
+        pool.execute { dispatchLoop(queue) }
         pool.execute { acceptLoop(socket, pool) }
         Timber.i("[VoxDeckBridge] Listening on 127.0.0.1:%d", activePort)
         return activePort
@@ -72,6 +157,8 @@ object VoxDeckSpeechBridgeServer {
     @Synchronized
     fun stop() {
         if (!running.compareAndSet(true, false)) return
+        dispatchQueue?.close()
+        dispatchQueue = null
         try {
             serverSocket?.close()
         } catch (_: Exception) {
@@ -80,6 +167,32 @@ object VoxDeckSpeechBridgeServer {
         executor?.shutdownNow()
         executor = null
         Timber.i("[VoxDeckBridge] Stopped")
+    }
+
+    private fun dispatchLoop(queue: VoxDeckSpeechDispatchQueue) {
+        Thread.currentThread().name = "voxdeck-speech-dispatch"
+        while (running.get()) {
+            val cmd = queue.takeNext() ?: break
+            try {
+                when (cmd) {
+                    is VoxDeckSpeechDispatchQueue.Command.Cancel -> VoxDeckSpeechRouter.stop()
+                    is VoxDeckSpeechDispatchQueue.Command.Speak -> {
+                        if (cmd.hasRateOrVol) {
+                            VoxDeckSpeechRouter.speak(
+                                text = cmd.text,
+                                interrupt = cmd.interrupt,
+                                rate = cmd.rate,
+                                volume = cmd.volume,
+                            )
+                        } else {
+                            VoxDeckSpeechRouter.speak(cmd.text, interrupt = cmd.interrupt)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Timber.w(e, "[VoxDeckBridge] Speech dispatch error")
+            }
+        }
     }
 
     private fun acceptLoop(server: ServerSocket, pool: ExecutorService) {
@@ -103,7 +216,31 @@ object VoxDeckSpeechBridgeServer {
                 while (running.get()) {
                     val line = reader.readLine() ?: break
                     if (line.isBlank() || line.length > MAX_LINE_BYTES) continue
-                    handleJsonLine(line)
+                    val queue = dispatchQueue
+                    if (queue != null) {
+                        handleJsonLine(
+                            line = line,
+                            onSpeak = { text, interrupt ->
+                                queue.enqueue(VoxDeckSpeechDispatchQueue.Command.Speak(text, interrupt))
+                            },
+                            onSpeakWithParams = { text, interrupt, rate, volume ->
+                                queue.enqueue(
+                                    VoxDeckSpeechDispatchQueue.Command.Speak(
+                                        text = text,
+                                        interrupt = interrupt,
+                                        hasRateOrVol = true,
+                                        rate = rate,
+                                        volume = volume,
+                                    ),
+                                )
+                            },
+                            onCancel = {
+                                queue.enqueue(VoxDeckSpeechDispatchQueue.Command.Cancel)
+                            },
+                        )
+                    } else {
+                        handleJsonLine(line)
+                    }
                 }
             } catch (_: Exception) {
                 // Normal client disconnect when game exits.

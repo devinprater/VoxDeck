@@ -433,7 +433,7 @@ object PrefManager {
 
     private val PULSEAUDIO_LOW_LATENCY = booleanPreferencesKey("pulseaudio_low_latency")
     var pulseaudioLowLatency: Boolean
-        get() = getPref(PULSEAUDIO_LOW_LATENCY, false)
+        get() = getPref(PULSEAUDIO_LOW_LATENCY, true)
         set(value) {
             setPref(PULSEAUDIO_LOW_LATENCY, value)
         }
@@ -735,7 +735,7 @@ object PrefManager {
 
     private val SUSPEND_POLICY = stringPreferencesKey("suspend_policy")
     var suspendPolicy: String
-        get() = Container.normalizeSuspendPolicy(getPref(SUSPEND_POLICY, Container.SUSPEND_POLICY_MANUAL))
+        get() = Container.normalizeSuspendPolicy(getPref(SUSPEND_POLICY, Container.SUSPEND_POLICY_AUTO))
         set(value) {
             setPref(SUSPEND_POLICY, Container.normalizeSuspendPolicy(value))
         }

@@ -277,9 +277,13 @@ public class InputDeviceManager implements Pointer.OnPointerMotionListener, Keyb
         eventWindow.sendEvent(Event.KEY_PRESS, new KeyPress(keycode, xServer.windowManager.rootWindow, eventWindow, child, x, y, localPoint[0], localPoint[1], keyButMask));
 
         autoRepeatHandler.removeCallbacks(autoRepeatRunnable);
-        currentRepeatingKeycode = keycode;
-        currentRepeatingKeysym = keysym;
-        autoRepeatHandler.postDelayed(autoRepeatRunnable, repeatDelayMs);
+        if (!Keyboard.isModifier(keycode)) {
+            currentRepeatingKeycode = keycode;
+            currentRepeatingKeysym = keysym;
+            autoRepeatHandler.postDelayed(autoRepeatRunnable, repeatDelayMs);
+        } else {
+            currentRepeatingKeycode = 0;
+        }
     }
 
     @Override

@@ -62,6 +62,8 @@ internal class XServerScreenState(container: Container, context: Context) {
     var keyboardRequestedFromOverlay by mutableStateOf(false)
     var shouldForceResumeOnMenuClose by mutableStateOf(false)
     var showQuickMenu by mutableStateOf(false)
+    var showVoxDeckMenu by mutableStateOf(false)
+    var pulseaudioLowLatency by mutableStateOf(container.pulseaudioLowLatency)
     var quickMenuToolsVisible by mutableStateOf(false)
     var quickMenuWineProcesses by mutableStateOf<List<ProcessInfo>>(emptyList())
     var quickMenuWineProcessesLoading by mutableStateOf(false)

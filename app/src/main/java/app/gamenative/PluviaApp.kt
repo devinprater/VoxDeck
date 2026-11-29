@@ -122,6 +122,7 @@ class PluviaApp : SplitCompatApplication() {
             app.gamenative.utils.ContainerUtils.setContainerDefaults(applicationContext)
             app.gamenative.accessibility.agm.AudiogameInstaller.cleanupLegacyExternalInstallations(applicationContext)
             migrateDefaultDisplayServerToX11Once()
+            migrateAccessibleGameplayDefaultsOnce()
             repairModernBionicContainers()
         }
         app.gamenative.theme.ThemeManager.init(this) { spec -> app.gamenative.ui.theme.preloadThemeFont(spec.fontFile) }
@@ -307,6 +308,44 @@ class PluviaApp : SplitCompatApplication() {
     }
 
     /**
+     * One-time migration for existing VoxDeck installs: enables PulseAudio low-latency mode
+     * for responsive audiogame feedback and switches the default suspend policy from manual
+     * to auto-resume so keyboard/screen-reader users are not stranded on a single-button
+     * manual-resume overlay after closing a menu.
+     */
+    private fun migrateAccessibleGameplayDefaultsOnce() {
+        val marker = File(filesDir, ".voxdeck_gameplay_defaults_v1_migrated")
+        if (marker.exists()) return
+        try {
+            if (!PrefManager.pulseaudioLowLatency) {
+                PrefManager.pulseaudioLowLatency = true
+            }
+            if (PrefManager.suspendPolicy.equals(Container.SUSPEND_POLICY_MANUAL, ignoreCase = true)) {
+                PrefManager.suspendPolicy = Container.SUSPEND_POLICY_AUTO
+            }
+            val cm = com.winlator.container.ContainerManager(applicationContext)
+            for (container in cm.containers) {
+                var changed = false
+                if (!container.pulseaudioLowLatency) {
+                    container.setPulseaudioLowLatency(true)
+                    changed = true
+                }
+                if (Container.SUSPEND_POLICY_MANUAL.equals(container.suspendPolicy, ignoreCase = true)) {
+                    container.setSuspendPolicy(Container.SUSPEND_POLICY_AUTO)
+                    changed = true
+                }
+                if (changed) {
+                    container.saveData()
+                    Timber.i("[VoxDeck] Migrated container %s to low-latency audio + auto-resume", container.id)
+                }
+            }
+            marker.writeText("1")
+        } catch (e: Exception) {
+            Timber.w(e, "[VoxDeck] Accessible gameplay defaults migration failed")
+        }
+    }
+
+    /**
      * On modern Android builds (API 34+), glibc containers are unsupported and fail immediately.
      * Repairs any existing container or global preference that accidentally defaulted to glibc
      * before ContainerUtils.setContainerDefaults ran.
@@ -370,7 +409,7 @@ class PluviaApp : SplitCompatApplication() {
         var isBootingSplashShowing: Boolean = false
 
         // Active runtime suspend policy for the current in-game session.
-        var activeSuspendPolicy: String = Container.SUSPEND_POLICY_MANUAL
+        var activeSuspendPolicy: String = Container.SUSPEND_POLICY_AUTO
             private set
         private var hasInitializedSuspendPolicyState: Boolean = false
 
@@ -422,7 +461,7 @@ class PluviaApp : SplitCompatApplication() {
         }
 
         fun clearActiveSuspendState() {
-            activeSuspendPolicy = Container.SUSPEND_POLICY_MANUAL
+            activeSuspendPolicy = Container.SUSPEND_POLICY_AUTO
             isOverlayPaused = false
             hasInitializedSuspendPolicyState = false
             // Drop anything the gamescope queue still holds for the session that

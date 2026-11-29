@@ -40,13 +40,17 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -1631,6 +1635,11 @@ fun XServerScreen(
             return@gameBack
         }
 
+        if (ui.showVoxDeckMenu) {
+            ui.showVoxDeckMenu = false
+            return@gameBack
+        }
+
         if (ui.showQuickMenu) {
             dismissOverlayMenu()
             return@gameBack
@@ -1768,12 +1777,12 @@ fun XServerScreen(
             manualResumeMode &&
                 PluviaApp.isOverlayPaused &&
                 !ui.showQuickMenu &&
-                !ui.keepPausedForEditor
+                !ui.keepPausedForEditor &&
+                !ui.showVoxDeckMenu
         // logD("onKeyEvent(${it.event.device.sources})\n\tisGamepad: $isGamepad\n\tisKeyboard: $isKeyboard\n\t${it.event}")
 
         if (waitingForManualResume) {
             when (it.event.keyCode) {
-                KeyEvent.KEYCODE_ENTER,
                 KeyEvent.KEYCODE_BUTTON_A,
                 KeyEvent.KEYCODE_BUTTON_START -> {
                     if (it.event.action == KeyEvent.ACTION_DOWN && it.event.repeatCount == 0) {
@@ -1781,16 +1790,25 @@ fun XServerScreen(
                     }
                     true
                 }
+                KeyEvent.KEYCODE_ESCAPE -> {
+                    keyboardEscMenuHandler.handleOverlayEsc(it.event, ui.keyboard)
+                    if (it.event.action == KeyEvent.ACTION_DOWN && it.event.repeatCount == 0) {
+                        ui.showVoxDeckMenu = true
+                    }
+                    true
+                }
                 else -> false
             }
-        } else if ((ui.showElementEditor || ui.keepPausedForEditor || ui.showQuickMenu || ui.isEditMode) && (isGamepad || isKeyboard)) {
+        } else if ((ui.showElementEditor || ui.keepPausedForEditor || ui.showQuickMenu || ui.isEditMode || ui.showVoxDeckMenu) && (isGamepad || isKeyboard)) {
             val escPressed = !ui.keepPausedForEditor &&
                 isKeyboard &&
                 it.event.keyCode == KeyEvent.KEYCODE_ESCAPE
             if (escPressed) {
                 keyboardEscMenuHandler.handleOverlayEsc(it.event, ui.keyboard)
                 if (it.event.action == KeyEvent.ACTION_DOWN && it.event.repeatCount == 0) {
-                    if (BuildConfig.MODERN_ANDROID) {
+                    if (ui.showVoxDeckMenu) {
+                        ui.showVoxDeckMenu = false
+                    } else if (BuildConfig.MODERN_ANDROID) {
                         (context as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
                     } else {
                         gameBack()
@@ -1827,17 +1845,17 @@ fun XServerScreen(
                     it.event.action == KeyEvent.ACTION_DOWN &&
                     it.event.repeatCount == 0
                 if (isShiftEscPressed &&
-                    !ui.showElementEditor && !ui.keepPausedForEditor && !ui.showQuickMenu && !ui.isEditMode) {
+                    !ui.showElementEditor && !ui.keepPausedForEditor && !ui.showQuickMenu && !ui.isEditMode && !ui.showVoxDeckMenu) {
                     keyboardEscMenuHandler.cancel()
-                    gameBack()
+                    ui.showVoxDeckMenu = true
                     handled = true
                 } else if (isPhysicalKeyboard && keyboardEscMenuHandler.isEsc(it.event) &&
-                    !ui.showElementEditor && !ui.keepPausedForEditor && !ui.showQuickMenu && !ui.isEditMode) {
+                    !ui.showElementEditor && !ui.keepPausedForEditor && !ui.showQuickMenu && !ui.isEditMode && !ui.showVoxDeckMenu) {
                     handled = keyboardEscMenuHandler.handleGameEsc(
                         event = it.event,
                         keyboard = ui.keyboard,
-                        canOpenMenu = { !ui.showElementEditor && !ui.keepPausedForEditor && !ui.showQuickMenu && !ui.isEditMode },
-                        openMenu = gameBack,
+                        canOpenMenu = { !ui.showElementEditor && !ui.keepPausedForEditor && !ui.showQuickMenu && !ui.isEditMode && !ui.showVoxDeckMenu },
+                        openMenu = { ui.showVoxDeckMenu = true },
                     )
                 } else {
                     if (it.event.device?.isVirtual == true) {
@@ -3292,12 +3310,34 @@ fun XServerScreen(
 
         app.gamenative.accessibility.input.VoxDeckGameOverlay(
             xServerProvider = { ui.xServerView?.getxServer() },
-            isGameNativeMenuOpen = ui.showQuickMenu || ui.showElementEditor || ui.keepPausedForEditor || ui.isEditMode,
+            isGameNativeMenuOpen = ui.showQuickMenu || ui.showElementEditor || ui.keepPausedForEditor || ui.isEditMode || PluviaApp.isOverlayPaused,
             onOpenGameNativeMenu = { gameBack() },
             onExitGame = {
+                ui.imeInputReceiver?.hideKeyboard()
+                if (PluviaApp.isOverlayPaused && !neverSuspend) {
+                    PluviaApp.xEnvironment?.resumeGameProcesses()
+                }
+                clearOverlayPauseState()
                 ui.xServerView?.getxServer()?.winHandler?.let { wh ->
                     exit(wh, ui.frameRating, currentAppInfo, container, appId, onExit, navigateBack, "voxdeck_exit")
                 } ?: onExit(navigateBack)
+            },
+            showPauseDialog = ui.showVoxDeckMenu,
+            onShowPauseDialogChange = { ui.showVoxDeckMenu = it },
+            lowLatencyAudioEnabled = ui.pulseaudioLowLatency,
+            onToggleLowLatencyAudio = {
+                val next = !ui.pulseaudioLowLatency
+                ui.pulseaudioLowLatency = next
+                container.setPulseaudioLowLatency(next)
+                container.saveData()
+                PrefManager.pulseaudioLowLatency = next
+                app.gamenative.accessibility.speech.VoxDeckSpeechRouter.announce(
+                    if (next) {
+                        "Low-latency audio enabled for next game launch"
+                    } else {
+                        "Low-latency audio disabled for next game launch"
+                    },
+                )
             },
         )
 
@@ -3399,8 +3439,21 @@ fun XServerScreen(
             )
         }
 
-        if (manualResumeMode && PluviaApp.isOverlayPaused && !ui.showQuickMenu && !ui.keepPausedForEditor) {
-            ManualResumeOverlay(onResume = ::resumeFromManualButton, immersive = immersiveHooks != null)
+        if (manualResumeMode && PluviaApp.isOverlayPaused && !ui.showQuickMenu && !ui.keepPausedForEditor && !ui.showVoxDeckMenu) {
+            ManualResumeOverlay(
+                onResume = ::resumeFromManualButton,
+                onOpenMenu = { ui.showVoxDeckMenu = true },
+                onExitGame = {
+                    ui.imeInputReceiver?.hideKeyboard()
+                    if (PluviaApp.isOverlayPaused && !neverSuspend) {
+                        PluviaApp.xEnvironment?.resumeGameProcesses()
+                    }
+                    clearOverlayPauseState()
+                    ui.xServerView?.getxServer()?.winHandler?.let { wh ->
+                        exit(wh, ui.frameRating, currentAppInfo, container, appId, onExit, navigateBack, "manual_resume_exit")
+                    } ?: onExit(navigateBack)
+                },
+            )
         }
     }
 
@@ -3685,16 +3738,22 @@ private fun ScLiveEditorDialogs(
 /** Lives outside XServerScreen because that composable sits at the dex verifier's 255-register
  * limit — its FocusRequester/effect locals tripped a runtime VerifyError when inlined there. */
 @Composable
-private fun ManualResumeOverlay(onResume: () -> Unit, immersive: Boolean) {
+private fun ManualResumeOverlay(
+    onResume: () -> Unit,
+    onOpenMenu: () -> Unit,
+    onExitGame: () -> Unit,
+) {
     val resumeButtonFocusRequester = remember { FocusRequester() }
-    if (immersive) {
-        LaunchedEffect(Unit) {
-            runCatching { resumeButtonFocusRequester.requestFocus() }
-        }
+    LaunchedEffect(Unit) {
+        app.gamenative.accessibility.speech.VoxDeckSpeechRouter.announce(
+            "Game paused. Choose Resume Game, VoxDeck Menu, or Exit Game.",
+        )
+        runCatching { resumeButtonFocusRequester.requestFocus() }
     }
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.72f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -3702,31 +3761,50 @@ private fun ManualResumeOverlay(onResume: () -> Unit, immersive: Boolean) {
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
+        Surface(
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp,
             modifier = Modifier
-                .size(72.dp)
-                .background(
-                    color = androidx.compose.ui.graphics.Color.White,
-                    shape = androidx.compose.foundation.shape.CircleShape,
-                )
-                .then(
-                    if (immersive) {
-                        Modifier
-                            .focusRequester(resumeButtonFocusRequester)
-                            .focusable()
-                    } else {
-                        Modifier
-                    },
-                )
-                .clickable(onClick = onResume),
-            contentAlignment = Alignment.Center,
+                .widthIn(min = 260.dp, max = 360.dp)
+                .padding(24.dp),
         ) {
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = stringResource(R.string.resume_game),
-                tint = androidx.compose.ui.graphics.Color.Black,
-                modifier = Modifier.size(40.dp),
-            )
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "Game Paused",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Button(
+                    onClick = onResume,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(resumeButtonFocusRequester)
+                        .focusable(),
+                ) {
+                    Text(stringResource(R.string.resume_game))
+                }
+                OutlinedButton(
+                    onClick = onOpenMenu,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusable(),
+                ) {
+                    Text("VoxDeck Menu")
+                }
+                OutlinedButton(
+                    onClick = onExitGame,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusable(),
+                ) {
+                    Text("Exit Game")
+                }
+            }
         }
     }
 }

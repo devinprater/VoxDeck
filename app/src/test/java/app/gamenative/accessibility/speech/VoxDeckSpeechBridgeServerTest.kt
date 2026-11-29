@@ -115,4 +115,30 @@ class VoxDeckSpeechBridgeServerTest {
         assertTrue(flushed is SandFlySpeechCoalescer.Action.SpeakNow)
         assertEquals("Line A. Line B", (flushed as SandFlySpeechCoalescer.Action.SpeakNow).utterance.text)
     }
+
+    @Test
+    fun `dispatch queue drops stale utterances on cancel and interrupting speak`() {
+        val queue = VoxDeckSpeechDispatchQueue(maxPending = 8)
+        queue.enqueue(VoxDeckSpeechDispatchQueue.Command.Speak("Old 1", interrupt = false))
+        queue.enqueue(VoxDeckSpeechDispatchQueue.Command.Speak("Old 2", interrupt = false))
+        queue.enqueue(VoxDeckSpeechDispatchQueue.Command.Cancel)
+        queue.enqueue(VoxDeckSpeechDispatchQueue.Command.Speak("After cancel", interrupt = false))
+
+        assertEquals(VoxDeckSpeechDispatchQueue.Command.Cancel, queue.pollImmediate())
+        assertEquals(
+            VoxDeckSpeechDispatchQueue.Command.Speak("After cancel", interrupt = false),
+            queue.pollImmediate(),
+        )
+        assertEquals(null, queue.pollImmediate())
+
+        queue.enqueue(VoxDeckSpeechDispatchQueue.Command.Speak("Stale A", interrupt = false))
+        queue.enqueue(VoxDeckSpeechDispatchQueue.Command.Speak("Stale B", interrupt = false))
+        queue.enqueue(VoxDeckSpeechDispatchQueue.Command.Speak("Fresh", interrupt = true))
+
+        assertEquals(
+            VoxDeckSpeechDispatchQueue.Command.Speak("Fresh", interrupt = true),
+            queue.pollImmediate(),
+        )
+        assertEquals(null, queue.pollImmediate())
+    }
 }

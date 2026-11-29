@@ -154,12 +154,12 @@ object VoxDeckHelpContent {
                     action = "Sent directly to the game as Escape.",
                 ),
                 VoxDeckHelpEntry(
-                    input = "Shift + Escape (or hold Escape)",
-                    action = "Opens the in-game container/pause menu.",
+                    input = "Shift + Escape (or hold Escape for 2 seconds)",
+                    action = "Opens the VoxDeck Game Menu (Resume Game, Input Mode, Speech Output, Low-Latency Audio, Help, Advanced Container Menu, and Exit Game).",
                 ),
                 VoxDeckHelpEntry(
-                    input = "Escape (while a menu is open)",
-                    action = "Closes the open menu and returns focus to the game.",
+                    input = "Escape (while a menu is open or paused)",
+                    action = "Closes the open menu and returns to the game, or opens the VoxDeck Game Menu if paused.",
                 ),
                 VoxDeckHelpEntry(
                     input = "Enter / Send inside Type Text dialog",

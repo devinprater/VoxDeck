@@ -124,6 +124,10 @@ public class Keyboard {
             return false;
 
         if (action == KeyEvent.ACTION_DOWN) {
+            // InputDeviceManager already drives X11 key auto-repeat via autoRepeatHandler;
+            // forwarding Android's hardware repeats would double-inject KeyPress events and
+            // back up the guest input queue when holding keys on Bluetooth/USB keyboards.
+            if (event.getRepeatCount() > 0) return true;
             xServer.injectKeyPress(xKeycode);
         } else if (action == KeyEvent.ACTION_UP) {
             xServer.injectKeyRelease(xKeycode);

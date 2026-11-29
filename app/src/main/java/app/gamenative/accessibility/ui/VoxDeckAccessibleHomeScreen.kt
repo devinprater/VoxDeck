@@ -765,6 +765,22 @@ private fun AccessibleStoresAndSettingsTab(
             }
         }
         item {
+            var lowLatencyAudio by remember { mutableStateOf(app.gamenative.PrefManager.pulseaudioLowLatency) }
+            OutlinedButton(
+                onClick = {
+                    val next = !lowLatencyAudio
+                    lowLatencyAudio = next
+                    app.gamenative.PrefManager.pulseaudioLowLatency = next
+                    VoxDeckSpeechRouter.announce(
+                        if (next) "Low-latency audio enabled" else "Low-latency audio disabled",
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Low-Latency Audio (PulseAudio): ${if (lowLatencyAudio) "On" else "Off"}")
+            }
+        }
+        item {
             OutlinedButton(onClick = onOpenHelp, modifier = Modifier.fillMaxWidth()) {
                 Text("Controls & Gestures Help")
             }

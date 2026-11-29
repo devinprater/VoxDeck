@@ -112,7 +112,7 @@ public class Container {
     private boolean sfCompatMode = true;
     private String wincomponents = DEFAULT_WINCOMPONENTS;
     private String audioDriver = DEFAULT_AUDIO_DRIVER;
-    private boolean pulseaudioLowLatency = false;
+    private boolean pulseaudioLowLatency = true;
     /** Exposes the Android microphone to Wine/Proton as a capture device. Opt-in, off by default. */
     private boolean micEnabled = false;
     private String drives = DEFAULT_DRIVES;
@@ -200,7 +200,7 @@ public class Container {
 
     private boolean unpackFiles = false;
 
-    private String suspendPolicy = SUSPEND_POLICY_MANUAL;
+    private String suspendPolicy = SUSPEND_POLICY_AUTO;
 
     private boolean portraitMode = false;
     private boolean portraitBelowCutout = false;

@@ -70,6 +70,10 @@ fun VoxDeckGameOverlay(
     isGameNativeMenuOpen: Boolean,
     onOpenGameNativeMenu: () -> Unit,
     onExitGame: () -> Unit,
+    showPauseDialog: Boolean = false,
+    onShowPauseDialogChange: ((Boolean) -> Unit)? = null,
+    lowLatencyAudioEnabled: Boolean = true,
+    onToggleLowLatencyAudio: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val accessibilityEnabled = remember(context) {
@@ -80,7 +84,15 @@ fun VoxDeckGameOverlay(
     var overlayEnabled by remember { mutableStateOf(accessibilityEnabled) }
     var padMode by remember { mutableStateOf(VoxDeckPlayPadView.PadMode.GESTURE) }
     var preferredBackend by remember { mutableStateOf(VoxDeckSpeechRouter.preferredBackend) }
-    var showPauseDialog by remember { mutableStateOf(false) }
+    var internalShowPauseDialog by remember { mutableStateOf(false) }
+    val pauseDialogVisible = if (onShowPauseDialogChange != null) showPauseDialog else internalShowPauseDialog
+    val setPauseDialogVisible: (Boolean) -> Unit = { visible ->
+        if (onShowPauseDialogChange != null) {
+            onShowPauseDialogChange(visible)
+        } else {
+            internalShowPauseDialog = visible
+        }
+    }
     var showTextDialog by remember { mutableStateOf(false) }
     var showHistoryDialog by remember { mutableStateOf(false) }
     var showHelpDialog by remember { mutableStateOf(false) }
@@ -90,8 +102,7 @@ fun VoxDeckGameOverlay(
             xServerProvider = xServerProvider,
             onRepeatSpeechCallback = { VoxDeckSpeechRouter.repeatLast() },
             onOpenMenuCallback = {
-                showPauseDialog = true
-                VoxDeckSpeechRouter.announce("VoxDeck menu")
+                setPauseDialogVisible(true)
             },
             onOpenTextEntryCallback = {
                 showTextDialog = true
@@ -103,7 +114,7 @@ fun VoxDeckGameOverlay(
     val shouldUseDirectTouch = overlayEnabled &&
         padMode != VoxDeckPlayPadView.PadMode.KEYBOARD_ONLY &&
         !isGameNativeMenuOpen &&
-        !showPauseDialog &&
+        !pauseDialogVisible &&
         !showTextDialog &&
         !showHistoryDialog &&
         !showHelpDialog
@@ -120,95 +131,102 @@ fun VoxDeckGameOverlay(
         VoxDeckDirectTouchController.setPlayPadActive(shouldUseDirectTouch)
     }
 
-    if (!overlayEnabled) {
-        return
+    LaunchedEffect(pauseDialogVisible) {
+        if (pauseDialogVisible) {
+            VoxDeckSpeechRouter.announce("VoxDeck Game Menu")
+        }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Non-direct-touch accessible top bar so blind users can always reach controls reliably.
-        Surface(
-            color = Color(0xCC10141A),
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .displayCutoutPadding(),
-        ) {
-            Row(
+    if (overlayEnabled) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Non-direct-touch accessible top bar so blind users can always reach controls reliably.
+            Surface(
+                color = Color(0xCC10141A),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                    .statusBarsPadding()
+                    .displayCutoutPadding(),
             ) {
-                TextButton(
-                    onClick = { showPauseDialog = true },
-                    modifier = Modifier.semantics {
-                        contentDescription = "VoxDeck menu, ${padMode.label}"
-                    },
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = "VoxDeck Menu",
-                        color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                }
+                    TextButton(
+                        onClick = { setPauseDialogVisible(true) },
+                        modifier = Modifier.semantics {
+                            contentDescription = "VoxDeck menu, ${padMode.label}"
+                        },
+                    ) {
+                        Text(
+                            text = "VoxDeck Menu",
+                            color = Color.White,
+                            modifier = Modifier.clearAndSetSemantics {},
+                        )
+                    }
 
-                TextButton(
-                    onClick = { showTextDialog = true },
-                    modifier = Modifier.semantics {
-                        contentDescription = "Type text to game"
-                    },
-                ) {
-                    Text(
-                        text = "Type Text",
-                        color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                }
+                    TextButton(
+                        onClick = { showTextDialog = true },
+                        modifier = Modifier.semantics {
+                            contentDescription = "Type text to game"
+                        },
+                    ) {
+                        Text(
+                            text = "Type Text",
+                            color = Color.White,
+                            modifier = Modifier.clearAndSetSemantics {},
+                        )
+                    }
 
-                TextButton(
-                    onClick = { VoxDeckSpeechRouter.repeatLast() },
-                    modifier = Modifier.semantics {
-                        contentDescription = "Repeat last speech"
-                    },
+                    TextButton(
+                        onClick = { VoxDeckSpeechRouter.repeatLast() },
+                        modifier = Modifier.semantics {
+                            contentDescription = "Repeat last speech"
+                        },
+                    ) {
+                        Text(
+                            text = "Repeat Speech",
+                            color = Color.White,
+                            modifier = Modifier.clearAndSetSemantics {},
+                        )
+                    }
+                }
+            }
+
+            // Direct Touch Play Pad region (strictly below the accessible top bar)
+            if (shouldUseDirectTouch) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
                 ) {
-                    Text(
-                        text = "Repeat Speech",
-                        color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics {},
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { ctx ->
+                            VoxDeckPlayPadView(ctx).apply {
+                                this.mode = padMode
+                                this.keySink = keySink
+                            }
+                        },
+                        update = { view ->
+                            view.mode = padMode
+                            view.keySink = keySink
+                        },
                     )
                 }
             }
         }
-
-        // Direct Touch Play Pad region (strictly below the accessible top bar)
-        if (shouldUseDirectTouch) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { ctx ->
-                        VoxDeckPlayPadView(ctx).apply {
-                            this.mode = padMode
-                            this.keySink = keySink
-                        }
-                    },
-                    update = { view ->
-                        view.mode = padMode
-                        view.keySink = keySink
-                    },
-                )
-            }
-        }
     }
 
-    if (showPauseDialog) {
+    if (pauseDialogVisible) {
         VoxDeckPauseDialog(
             currentMode = padMode,
             preferredBackend = preferredBackend,
+            overlayEnabled = overlayEnabled,
+            lowLatencyAudioEnabled = lowLatencyAudioEnabled,
+            onToggleLowLatencyAudio = onToggleLowLatencyAudio,
             onSelectMode = { nextMode ->
                 padMode = nextMode
                 VoxDeckSpeechRouter.announce("Input mode: ${nextMode.label}")
@@ -224,18 +242,18 @@ fun VoxDeckGameOverlay(
                 VoxDeckSpeechRouter.announce("Speech output: ${next.label}")
             },
             onOpenTextEntry = {
-                showPauseDialog = false
+                setPauseDialogVisible(false)
                 showTextDialog = true
             },
             onRepeatSpeech = {
                 VoxDeckSpeechRouter.repeatLast()
             },
             onOpenHistory = {
-                showPauseDialog = false
+                setPauseDialogVisible(false)
                 showHistoryDialog = true
             },
             onOpenHelp = {
-                showPauseDialog = false
+                setPauseDialogVisible(false)
                 showHelpDialog = true
             },
             onTestSpeech = {
@@ -244,19 +262,22 @@ fun VoxDeckGameOverlay(
                 VoxDeckSpeechRouter.announce("VoxDeck speech bridge active on port $port using $backend")
             },
             onOpenGameNativeMenu = {
-                showPauseDialog = false
+                setPauseDialogVisible(false)
                 onOpenGameNativeMenu()
             },
-            onHideOverlay = {
-                showPauseDialog = false
-                overlayEnabled = false
-                VoxDeckSpeechRouter.announce("VoxDeck touch overlay hidden")
+            onToggleOverlay = {
+                val next = !overlayEnabled
+                setPauseDialogVisible(false)
+                overlayEnabled = next
+                VoxDeckSpeechRouter.announce(
+                    if (next) "VoxDeck touch overlay shown" else "VoxDeck touch overlay hidden. Press Shift plus Escape to open menu.",
+                )
             },
             onExitGame = {
-                showPauseDialog = false
+                setPauseDialogVisible(false)
                 onExitGame()
             },
-            onDismiss = { showPauseDialog = false },
+            onDismiss = { setPauseDialogVisible(false) },
         )
     }
 
@@ -294,6 +315,9 @@ fun VoxDeckGameOverlay(
 private fun VoxDeckPauseDialog(
     currentMode: VoxDeckPlayPadView.PadMode,
     preferredBackend: VoxDeckSpeechRouter.PreferredBackend,
+    overlayEnabled: Boolean,
+    lowLatencyAudioEnabled: Boolean,
+    onToggleLowLatencyAudio: (() -> Unit)?,
     onSelectMode: (VoxDeckPlayPadView.PadMode) -> Unit,
     onToggleSpeechBackend: () -> Unit,
     onOpenTextEntry: () -> Unit,
@@ -302,7 +326,7 @@ private fun VoxDeckPauseDialog(
     onOpenHelp: () -> Unit,
     onTestSpeech: () -> Unit,
     onOpenGameNativeMenu: () -> Unit,
-    onHideOverlay: () -> Unit,
+    onToggleOverlay: () -> Unit,
     onExitGame: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -338,6 +362,12 @@ private fun VoxDeckPauseDialog(
                 OutlinedButton(onClick = onToggleSpeechBackend, modifier = Modifier.fillMaxWidth()) {
                     Text("Speech: ${preferredBackend.label}")
                 }
+                if (onToggleLowLatencyAudio != null) {
+                    OutlinedButton(onClick = onToggleLowLatencyAudio, modifier = Modifier.fillMaxWidth()) {
+                        val stateLabel = if (lowLatencyAudioEnabled) "On" else "Off"
+                        Text("Low-Latency Audio (Next Launch): $stateLabel")
+                    }
+                }
                 OutlinedButton(onClick = onRepeatSpeech, modifier = Modifier.fillMaxWidth()) {
                     Text("Repeat Last Speech")
                 }
@@ -353,8 +383,8 @@ private fun VoxDeckPauseDialog(
                 OutlinedButton(onClick = onOpenGameNativeMenu, modifier = Modifier.fillMaxWidth()) {
                     Text("Advanced Container Menu")
                 }
-                OutlinedButton(onClick = onHideOverlay, modifier = Modifier.fillMaxWidth()) {
-                    Text("Hide VoxDeck Overlay")
+                OutlinedButton(onClick = onToggleOverlay, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (overlayEnabled) "Hide VoxDeck Overlay" else "Show VoxDeck Overlay")
                 }
                 Button(onClick = onExitGame, modifier = Modifier.fillMaxWidth()) {
                     Text("Exit Game")

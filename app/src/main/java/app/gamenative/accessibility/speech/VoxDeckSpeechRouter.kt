@@ -164,6 +164,12 @@ object VoxDeckSpeechRouter {
     private var ttsReady: Boolean = false
 
     @Volatile
+    private var lastAppliedTtsRate: Float = Float.NaN
+
+    @Volatile
+    private var lastAppliedTtsPitch: Float = Float.NaN
+
+    @Volatile
     private var initialized: Boolean = false
 
     @Volatile
@@ -268,6 +274,8 @@ object VoxDeckSpeechRouter {
             tts = TextToSpeech(ctx) { status ->
                 if (status == TextToSpeech.SUCCESS) {
                     tts?.language = Locale.getDefault()
+                    lastAppliedTtsRate = Float.NaN
+                    lastAppliedTtsPitch = Float.NaN
                     ttsReady = true
                     Timber.i("[VoxDeckSpeech] Android TextToSpeech ready")
                 } else {
@@ -397,8 +405,14 @@ object VoxDeckSpeechRouter {
         val engine = tts
         if (ttsReady && engine != null) {
             return try {
-                engine.setSpeechRate(rate)
-                engine.setPitch(pitch)
+                if (lastAppliedTtsRate != rate) {
+                    engine.setSpeechRate(rate)
+                    lastAppliedTtsRate = rate
+                }
+                if (lastAppliedTtsPitch != pitch) {
+                    engine.setPitch(pitch)
+                    lastAppliedTtsPitch = pitch
+                }
                 val queueMode = if (interrupt) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
                 engine.speak(text, queueMode, null, "vd_${System.nanoTime()}")
                 true
