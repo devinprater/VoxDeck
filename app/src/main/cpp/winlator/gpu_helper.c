@@ -164,6 +164,13 @@ Java_com_winlator_core_GPUHelper_vkGetDeviceExtensions(JNIEnv *env, jclass clazz
         goto fail;
     }
 
+    if (pdCount == 0 || pds[0] == VK_NULL_HANDLE) {
+        LOGE("Fill call returned no usable physical device (pdCount: %u, pds[0]: %p)", pdCount, (void *)pds[0]);
+        goto fail;
+    }
+
+    LOGI("vkGetDeviceExtensions: fill returned pdCount=%u, pds[0]=%p", pdCount, (void *)pds[0]);
+
     // ============================================================
     // Step 6: Select the best physical device
     // On Android, typically there's only one GPU, but we try to
@@ -378,8 +385,14 @@ Java_com_winlator_core_GPUHelper_vkGetApiVersion(JNIEnv *env, jclass clazz)
         goto cleanup;
     }
 
+    if (pdCount == 0 || pds[0] == VK_NULL_HANDLE) {
+        LOGE("vkGetApiVersion: Fill call returned no usable physical device (pdCount: %u, pds[0]: %p)", pdCount, (void *)pds[0]);
+        goto cleanup;
+    }
+
     // Get the API version from the first (or best) physical device
     VkPhysicalDeviceProperties props;
+    LOGI("vkGetApiVersion: fill returned pdCount=%u, pds[0]=%p", pdCount, (void *)pds[0]);
     getPhysicalDeviceProperties(pds[0], &props);
     result = (jint)props.apiVersion;
 
