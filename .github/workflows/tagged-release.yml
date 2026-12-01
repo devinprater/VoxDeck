@@ -1,9 +1,11 @@
 name: Create tagged prerelease
 
+# VoxDeck releases are built locally and published by hand with VoxDeck's own
+# signing key, so this inherited GameNative workflow no longer runs on every
+# tag push. Running it on a tag would also rewrite that tag's release as a
+# prerelease and attach differently signed APKs. It can still be started by
+# hand; the release job only runs when started from a tag.
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
 
 jobs:
@@ -50,6 +52,10 @@ jobs:
           KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
           KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
         run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::notice::KEYSTORE secret not set; skipping debug keystore."
+            exit 0
+          fi
           mkdir -p app/keystores
           echo "$KEYSTORE" | base64 --decode > app/keystores/keystore
           echo "storeFile=keystores/keystore" >> app/keystores/keystore.properties
@@ -64,6 +70,10 @@ jobs:
           PROD_KEYSTORE_KEY_PASSWORD: ${{ secrets.PROD_KEYSTORE_KEY_PASSWORD }}
           PROD_KEYSTORE_STORE_PASSWORD: ${{ secrets.PROD_KEYSTORE_STORE_PASSWORD }}
         run: |
+          if [ -z "$PROD_KEYSTORE" ]; then
+            echo "::notice::PROD_KEYSTORE secret not set; skipping production keystore."
+            exit 0
+          fi
           mkdir -p app/keystores
           echo "$PROD_KEYSTORE" | base64 --decode > app/keystores/prod.keystore
           cat <<EOF > app/keystores/prod-keystore.properties
@@ -72,14 +82,24 @@ jobs:
           storePassword=$PROD_KEYSTORE_STORE_PASSWORD
           EOF
 
+      # The secrets Gradle plugin turns every local.properties entry into a
+      # BuildConfig field without quoting empty values, so an unset secret
+      # written as "KEY=" produces "String KEY = ;" and javac fails. Only write
+      # the secrets that are actually set; build.gradle.kts defaults the rest.
       - name: Inject credentials
+        env:
+          POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+          POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+          STEAMGRIDDB_API_KEY: ${{ secrets.STEAMGRIDDB_API_KEY }}
+          CLOUD_PROJECT_NUMBER: ${{ secrets.CLOUD_PROJECT_NUMBER }}
         run: |
-          cat <<EOF > local.properties
-          POSTHOG_API_KEY=${{ secrets.POSTHOG_API_KEY }}
-          POSTHOG_HOST=${{ secrets.POSTHOG_HOST }}
-          STEAMGRIDDB_API_KEY=${{ secrets.STEAMGRIDDB_API_KEY }}
-          CLOUD_PROJECT_NUMBER=${{ secrets.CLOUD_PROJECT_NUMBER }}
-          EOF
+          : > local.properties
+          for name in POSTHOG_API_KEY POSTHOG_HOST STEAMGRIDDB_API_KEY CLOUD_PROJECT_NUMBER; do
+            value="${!name}"
+            if [ -n "$value" ]; then
+              printf '%s=%s\n' "$name" "$value" >> local.properties
+            fi
+          done
 
       - name: Install Android SDK Build Tools
         run: |
@@ -136,6 +156,10 @@ jobs:
           PROD_KEY_PASS: ${{ secrets.PROD_KEYSTORE_KEY_PASSWORD }}
           PROD_STORE_PASS: ${{ secrets.PROD_KEYSTORE_STORE_PASSWORD }}
         run: |
+          if [ ! -s app/keystores/keystore ] || [ ! -s app/keystores/prod.keystore ]; then
+            echo "::warning::Signing keystores not configured; APKs keep the build's debug signature."
+            exit 0
+          fi
           BUILD_TOOLS_DIR="${ANDROID_HOME}/build-tools/34.0.0"
           if [ ! -d "$BUILD_TOOLS_DIR" ]; then
             BUILD_TOOLS_DIR="${ANDROID_SDK_ROOT}/build-tools/34.0.0"
@@ -166,6 +190,7 @@ jobs:
 
   release:
     needs: build
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
 
     steps:
