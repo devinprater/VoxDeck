@@ -31,3 +31,15 @@ jobs:
           name: wine-access-binaries
           path: wine-access-out/
           if-no-files-found: error
+      - name: Print binary checksums
+        run: sha256sum wine-access-out/*
+      - name: Print binaries for transfer
+        # Lets a maintainer copy the exact CI build into app assets where
+        # artifact downloads are unavailable. Each line: name, then base64.
+        run: |
+          for file in wine-access-out/*; do
+            echo "WA-BEGIN $(basename "$file")"
+            base64 -w 0 "$file"
+            echo
+            echo "WA-END $(basename "$file")"
+          done
