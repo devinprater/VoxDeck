@@ -276,7 +276,7 @@ fun VoxDeckAccessibleHomeScreen(
                     onAddManualFolder = { folderPicker.launchPicker() },
                 )
 
-                VoxDeckTab.JVPA_GAMES -> app.gamenative.accessibility.jvpa.JvpaGamesTab(
+                VoxDeckTab.JVPA_GAMES -> app.gamenative.accessibility.jvpa.JvpaSubmenuScreen(
                     onGameInstalled = { installedPath ->
                         libraryViewModel.addCustomGameFolder(installedPath)
                     },
