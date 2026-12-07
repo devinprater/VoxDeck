@@ -261,6 +261,12 @@
             android:foregroundServiceType="dataSync" />
 
         <service
+            android:name=".service.AudiogameInstallService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
             android:name=".service.NexusModImportService"
             android:enabled="true"
             android:exported="false"

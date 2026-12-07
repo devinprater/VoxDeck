@@ -23,7 +23,7 @@ import timber.log.Timber
 object JvpaInstaller {
 
     const val COLLECTION_DIR_NAME = "JVPAGames"
-    private const val CACHE_DIR_NAME = "voxdeck-jvpa"
+    const val CACHE_DIR_NAME = "voxdeck-jvpa"
 
     fun gamesRootDir(context: Context): File =
         AudiogameInstaller.gamesRootDir(context, COLLECTION_DIR_NAME)

@@ -21,6 +21,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +52,11 @@ private enum class AgmFilter(val label: String) {
 
 /**
  * Screen-reader-first browser and one-tap installer for Stormux Audiogame Manager's catalog.
+ *
+ * Installs are owned by [AudiogameInstallController] (and kept alive by a
+ * foreground service), not by this screen: this tab only starts them and
+ * observes their state, so leaving the tab — or the app — no longer cancels
+ * or hides an install, and a failure stays readable on the game's card.
  */
 @Composable
 fun AudiogameManagerTab(
@@ -63,10 +70,37 @@ fun AudiogameManagerTab(
     val catalog = remember(context) { AudiogameCatalog.load(context) }
     var search by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(AgmFilter.ALL) }
-    var busyRecipeId by remember { mutableStateOf<String?>(null) }
+    var uninstallingRecipeId by remember { mutableStateOf<String?>(null) }
     var pendingUninstall by remember { mutableStateOf<AudiogameRecipe?>(null) }
     var statusMessage by remember { mutableStateOf("") }
     var installCounter by remember { mutableIntStateOf(0) }
+
+    val installState by AudiogameInstallController.state.collectAsState()
+    val anyInstallRunning = installState is GameInstallState.Running
+
+    // Consume a finished AGM install once: refresh the list, fire the
+    // library callback, and clear the success so it is not re-consumed on
+    // the next composition. A failure is only mirrored into the status
+    // line — the controller keeps it on the game's card until a retry.
+    // (Speech announcements for installs are the controller's job now.)
+    LaunchedEffect(installState) {
+        val current = installState
+        if (current.key?.collectionDirName != AudiogameInstallController.AGM_COLLECTION_DIR_NAME) {
+            return@LaunchedEffect
+        }
+        when (current) {
+            is GameInstallState.Succeeded -> {
+                installCounter++
+                statusMessage = "${current.gameName} installed and added to My Library."
+                onGameInstalled(current.installedPath)
+                AudiogameInstallController.acknowledgeSuccess(current.key)
+            }
+            is GameInstallState.Failed -> {
+                statusMessage = "Failed to install ${current.gameName}: ${current.message}"
+            }
+            else -> Unit
+        }
+    }
 
     val filtered = remember(catalog, search, filter, installCounter) {
         catalog.filter { game ->
@@ -144,32 +178,19 @@ fun AudiogameManagerTab(
                 val installed = remember(recipe.id, installCounter) {
                     AudiogameInstaller.isInstalled(context, recipe)
                 }
-                val isBusy = busyRecipeId == recipe.id
+                val cardState = installState.takeIf {
+                    it.key?.collectionDirName == AudiogameInstallController.AGM_COLLECTION_DIR_NAME &&
+                        it.key?.recipeId == recipe.id
+                }
                 AudiogameRecipeCard(
                     recipe = recipe,
                     installed = installed,
-                    isBusy = isBusy,
-                    anyBusy = busyRecipeId != null,
+                    isBusy = cardState is GameInstallState.Running,
+                    anyBusy = anyInstallRunning || uninstallingRecipeId != null,
+                    progressStatus = (cardState as? GameInstallState.Running)?.status,
+                    failureMessage = (cardState as? GameInstallState.Failed)?.message,
                     onInstall = {
-                        busyRecipeId = recipe.id
-                        statusMessage = "Starting installation of ${recipe.name}"
-                        VoxDeckSpeechRouter.announce(statusMessage)
-                        scope.launch {
-                            val result = AudiogameInstaller.install(context, recipe) { progress ->
-                                statusMessage = progress
-                                VoxDeckSpeechRouter.announce(progress)
-                            }
-                            busyRecipeId = null
-                            result.onSuccess { dir ->
-                                installCounter++
-                                onGameInstalled(dir.absolutePath)
-                                statusMessage = "${recipe.name} installed and added to My Library."
-                                VoxDeckSpeechRouter.announce(statusMessage)
-                            }.onFailure { err ->
-                                statusMessage = "Failed to install ${recipe.name}: ${err.message}"
-                                VoxDeckSpeechRouter.announce(statusMessage)
-                            }
-                        }
+                        AudiogameInstallController.startInstall(context, recipe)
                     },
                     onRequestUninstall = { pendingUninstall = recipe },
                 )
@@ -188,12 +209,12 @@ fun AudiogameManagerTab(
                 TextButton(
                     onClick = {
                         pendingUninstall = null
-                        busyRecipeId = recipe.id
+                        uninstallingRecipeId = recipe.id
                         statusMessage = "Uninstalling ${recipe.name}"
                         VoxDeckSpeechRouter.announce(statusMessage)
                         scope.launch {
                             val result = VoxDeckGameUninstaller.uninstallAudiogame(context, recipe)
-                            busyRecipeId = null
+                            uninstallingRecipeId = null
                             result.onSuccess { msg ->
                                 installCounter++
                                 onGameUninstalled()
@@ -224,6 +245,8 @@ private fun AudiogameRecipeCard(
     installed: Boolean,
     isBusy: Boolean,
     anyBusy: Boolean,
+    progressStatus: String?,
+    failureMessage: String?,
     onInstall: () -> Unit,
     onRequestUninstall: () -> Unit,
 ) {
@@ -257,6 +280,22 @@ private fun AudiogameRecipeCard(
                 Text(
                     text = recipe.notes,
                     style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (progressStatus != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = progressStatus,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (failureMessage != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Install failed: $failureMessage",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
