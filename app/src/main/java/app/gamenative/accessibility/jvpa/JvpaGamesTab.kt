@@ -1,5 +1,8 @@
 package app.gamenative.accessibility.jvpa
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,9 +52,19 @@ private enum class JvpaFilter(val label: String) {
  * Screen-reader-first browser and one-tap installer for the JVPA Games
  * catalog (jeuxvideopouraveugles.fr): French accessible game packages built
  * around the RetroArch emulator, each shipping without ROMs.
+ *
+ * The catalog itself is owned by [JvpaSubmenuScreen]: it loads instantly from
+ * the bundled/cached copy and is swapped in place when the background refresh
+ * succeeds. Installed games that need a ROM get an Import ROM button, which
+ * copies the user's own file into the game's ROM folder — the same place the
+ * upstream launcher import (and a manual copy) would put it.
  */
 @Composable
 fun JvpaGamesTab(
+    recipes: List<AudiogameRecipe>,
+    catalogUpdated: Boolean,
+    autoLaunchFolderImport: Boolean,
+    onAutoLaunchFolderImportConsumed: () -> Unit,
     onGameInstalled: (installedPath: String) -> Unit,
     onGameUninstalled: () -> Unit = {},
     onAddManualFolder: () -> Unit,
@@ -58,13 +72,50 @@ fun JvpaGamesTab(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    val catalog = remember(context) { JvpaCatalog.load(context) }
+    val catalog = recipes
     var search by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(JvpaFilter.ALL) }
     var busyRecipeId by remember { mutableStateOf<String?>(null) }
     var pendingUninstall by remember { mutableStateOf<AudiogameRecipe?>(null) }
     var statusMessage by remember { mutableStateOf("") }
     var installCounter by remember { mutableIntStateOf(0) }
+    var romCounter by remember { mutableIntStateOf(0) }
+    var pendingRomRecipe by remember { mutableStateOf<AudiogameRecipe?>(null) }
+
+    val romPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? ->
+        val recipe = pendingRomRecipe
+        pendingRomRecipe = null
+        if (uri != null && recipe != null) {
+            scope.launch {
+                val message = JvpaRomImporter.importRom(context, recipe, uri)
+                statusMessage = message
+                VoxDeckSpeechRouter.announce(message)
+                romCounter++
+            }
+        }
+    }
+
+    val folderPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree(),
+    ) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                val message = JvpaRomImporter.importRomsFromFolder(context, catalog, uri)
+                statusMessage = message
+                VoxDeckSpeechRouter.announce(message)
+                romCounter++
+            }
+        }
+    }
+
+    LaunchedEffect(autoLaunchFolderImport) {
+        if (autoLaunchFolderImport) {
+            onAutoLaunchFolderImportConsumed()
+            folderPicker.launch(null)
+        }
+    }
 
     val filtered = remember(catalog, search, filter, installCounter) {
         catalog.filter { game ->
@@ -103,6 +154,15 @@ fun JvpaGamesTab(
             }
         }
 
+        if (catalogUpdated) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Game list updated from JVPA.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
         if (statusMessage.isNotBlank()) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -132,6 +192,15 @@ fun JvpaGamesTab(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        OutlinedButton(
+            onClick = { folderPicker.launch(null) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Import ROMs from a Folder")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxSize(),
@@ -140,12 +209,32 @@ fun JvpaGamesTab(
                 val installed = remember(recipe.id, installCounter) {
                     JvpaInstaller.isInstalled(context, recipe)
                 }
+                val romSpec = if (installed) JvpaRomSpecs.forGame(recipe.id) else null
+                val romFileNames = if (romSpec != null) {
+                    remember(recipe.id, installCounter, romCounter) {
+                        JvpaRom.presentRoms(
+                            JvpaRom.gameFolder(JvpaInstaller.gameInstallDir(context, recipe), recipe),
+                            romSpec,
+                        ).map { it.name }
+                    }
+                } else {
+                    emptyList()
+                }
                 val isBusy = busyRecipeId == recipe.id
                 JvpaGameCard(
                     recipe = recipe,
                     installed = installed,
                     isBusy = isBusy,
                     anyBusy = busyRecipeId != null,
+                    romFileNames = romFileNames,
+                    onImportRom = if (romSpec != null) {
+                        {
+                            pendingRomRecipe = recipe
+                            romPicker.launch(arrayOf("*/*"))
+                        }
+                    } else {
+                        null
+                    },
                     onInstall = {
                         busyRecipeId = recipe.id
                         statusMessage = "Starting installation of ${recipe.name}"
@@ -220,6 +309,8 @@ private fun JvpaGameCard(
     installed: Boolean,
     isBusy: Boolean,
     anyBusy: Boolean,
+    romFileNames: List<String>,
+    onImportRom: (() -> Unit)?,
     onInstall: () -> Unit,
     onRequestUninstall: () -> Unit,
 ) {
@@ -298,6 +389,32 @@ private fun JvpaGameCard(
                             modifier = Modifier.clearAndSetSemantics {},
                         )
                     }
+                }
+            }
+            if (onImportRom != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = if (romFileNames.isEmpty()) {
+                        "No ROM imported yet. This game needs a ROM file to play."
+                    } else {
+                        "ROM ready: ${romFileNames.joinToString(", ")}"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                OutlinedButton(
+                    onClick = onImportRom,
+                    enabled = !anyBusy,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics {
+                            contentDescription = "Import ROM for ${recipe.name}"
+                        },
+                ) {
+                    Text(
+                        text = if (romFileNames.isEmpty()) "Import ROM" else "Import Another ROM",
+                        modifier = Modifier.clearAndSetSemantics {},
+                    )
                 }
             }
         }
