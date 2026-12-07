@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +40,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.gamenative.accessibility.agm.AudiogameInstallController
 import app.gamenative.accessibility.agm.AudiogameRecipe
+import app.gamenative.accessibility.agm.GameInstallState
 import app.gamenative.accessibility.speech.VoxDeckSpeechRouter
 import kotlinx.coroutines.launch
 
@@ -58,6 +61,11 @@ private enum class JvpaFilter(val label: String) {
  * succeeds. Installed games that need a ROM get an Import ROM button, which
  * copies the user's own file into the game's ROM folder — the same place the
  * upstream launcher import (and a manual copy) would put it.
+ *
+ * Installs are owned by [AudiogameInstallController] (and kept alive by a
+ * foreground service), not by this screen: this tab only starts them and
+ * observes their state, so leaving the tab — or the app — no longer cancels
+ * or hides an install, and a failure stays readable on the game's card.
  */
 @Composable
 fun JvpaGamesTab(
@@ -75,12 +83,39 @@ fun JvpaGamesTab(
     val catalog = recipes
     var search by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(JvpaFilter.ALL) }
-    var busyRecipeId by remember { mutableStateOf<String?>(null) }
+    var uninstallingRecipeId by remember { mutableStateOf<String?>(null) }
     var pendingUninstall by remember { mutableStateOf<AudiogameRecipe?>(null) }
     var statusMessage by remember { mutableStateOf("") }
     var installCounter by remember { mutableIntStateOf(0) }
     var romCounter by remember { mutableIntStateOf(0) }
     var pendingRomRecipe by remember { mutableStateOf<AudiogameRecipe?>(null) }
+
+    val installState by AudiogameInstallController.state.collectAsState()
+    val anyInstallRunning = installState is GameInstallState.Running
+
+    // Consume a finished JVPA install once: refresh the list, fire the
+    // library callback, and clear the success so it is not re-consumed on
+    // the next composition. A failure is only mirrored into the status
+    // line — the controller keeps it on the game's card until a retry.
+    // (Speech announcements for installs are the controller's job now.)
+    LaunchedEffect(installState) {
+        val current = installState
+        if (current.key?.collectionDirName != JvpaInstaller.COLLECTION_DIR_NAME) {
+            return@LaunchedEffect
+        }
+        when (current) {
+            is GameInstallState.Succeeded -> {
+                installCounter++
+                statusMessage = "${current.gameName} installed and added to My Library."
+                onGameInstalled(current.installedPath)
+                AudiogameInstallController.acknowledgeSuccess(current.key)
+            }
+            is GameInstallState.Failed -> {
+                statusMessage = "Failed to install ${current.gameName}: ${current.message}"
+            }
+            else -> Unit
+        }
+    }
 
     val romPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -220,12 +255,17 @@ fun JvpaGamesTab(
                 } else {
                     emptyList()
                 }
-                val isBusy = busyRecipeId == recipe.id
+                val cardState = installState.takeIf {
+                    it.key?.collectionDirName == JvpaInstaller.COLLECTION_DIR_NAME &&
+                        it.key?.recipeId == recipe.id
+                }
                 JvpaGameCard(
                     recipe = recipe,
                     installed = installed,
-                    isBusy = isBusy,
-                    anyBusy = busyRecipeId != null,
+                    isBusy = cardState is GameInstallState.Running,
+                    anyBusy = anyInstallRunning || uninstallingRecipeId != null,
+                    progressStatus = (cardState as? GameInstallState.Running)?.status,
+                    failureMessage = (cardState as? GameInstallState.Failed)?.message,
                     romFileNames = romFileNames,
                     onImportRom = if (romSpec != null) {
                         {
@@ -236,25 +276,12 @@ fun JvpaGamesTab(
                         null
                     },
                     onInstall = {
-                        busyRecipeId = recipe.id
-                        statusMessage = "Starting installation of ${recipe.name}"
-                        VoxDeckSpeechRouter.announce(statusMessage)
-                        scope.launch {
-                            val result = JvpaInstaller.install(context, recipe) { progress ->
-                                statusMessage = progress
-                                VoxDeckSpeechRouter.announce(progress)
-                            }
-                            busyRecipeId = null
-                            result.onSuccess { dir ->
-                                installCounter++
-                                onGameInstalled(dir.absolutePath)
-                                statusMessage = "${recipe.name} installed and added to My Library."
-                                VoxDeckSpeechRouter.announce(statusMessage)
-                            }.onFailure { err ->
-                                statusMessage = "Failed to install ${recipe.name}: ${err.message}"
-                                VoxDeckSpeechRouter.announce(statusMessage)
-                            }
-                        }
+                        AudiogameInstallController.startInstall(
+                            context = context,
+                            recipe = recipe,
+                            collectionDirName = JvpaInstaller.COLLECTION_DIR_NAME,
+                            cacheDirName = JvpaInstaller.CACHE_DIR_NAME,
+                        )
                     },
                     onRequestUninstall = { pendingUninstall = recipe },
                 )
@@ -273,12 +300,12 @@ fun JvpaGamesTab(
                 TextButton(
                     onClick = {
                         pendingUninstall = null
-                        busyRecipeId = recipe.id
+                        uninstallingRecipeId = recipe.id
                         statusMessage = "Uninstalling ${recipe.name}"
                         VoxDeckSpeechRouter.announce(statusMessage)
                         scope.launch {
                             val result = JvpaInstaller.uninstall(context, recipe)
-                            busyRecipeId = null
+                            uninstallingRecipeId = null
                             result.onSuccess { msg ->
                                 installCounter++
                                 onGameUninstalled()
@@ -309,6 +336,8 @@ private fun JvpaGameCard(
     installed: Boolean,
     isBusy: Boolean,
     anyBusy: Boolean,
+    progressStatus: String?,
+    failureMessage: String?,
     romFileNames: List<String>,
     onImportRom: (() -> Unit)?,
     onInstall: () -> Unit,
@@ -343,6 +372,22 @@ private fun JvpaGameCard(
                 Text(
                     text = recipe.notes,
                     style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (progressStatus != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = progressStatus,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (failureMessage != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Install failed: $failureMessage",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
