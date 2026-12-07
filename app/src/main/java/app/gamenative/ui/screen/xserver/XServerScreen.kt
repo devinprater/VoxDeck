@@ -3308,6 +3308,14 @@ fun XServerScreen(
             )
         }
 
+        // JVPA RetroArch titles wait at their launcher's start screen for an Enter
+        // press that a blind player cannot know about; press it for them (no-op otherwise).
+        app.gamenative.accessibility.jvpa.JvpaLauncherAutoStartEffect(
+            appId = appId,
+            executablePath = container.executablePath,
+            xServerProvider = { ui.xServerView?.getxServer() },
+        )
+
         app.gamenative.accessibility.input.VoxDeckGameOverlay(
             xServerProvider = { ui.xServerView?.getxServer() },
             isGameNativeMenuOpen = ui.showQuickMenu || ui.showElementEditor || ui.keepPausedForEditor || ui.isEditMode || PluviaApp.isOverlayPaused,
