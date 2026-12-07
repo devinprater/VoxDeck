@@ -73,8 +73,8 @@ android {
         buildConfigField("boolean", "XR_BUILD", "false")
         buildConfigField("boolean", "MODERN_XR", "false")
 
-        versionCode = 9
-        versionName = "0.1.8-voxdeck"
+        versionCode = 10
+        versionName = "0.1.9-voxdeck"
 
         buildConfigField("boolean", "GOLD", "false")
         fun secret(name: String) =
