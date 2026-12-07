@@ -94,6 +94,19 @@ fun JvpaSubmenuScreen(
     }
 }
 
+/**
+ * The submenu's catalog description. The game count is always the size of
+ * the catalog list currently in use — the same list this screen loaded via
+ * [JvpaCatalog.load] and swaps in place when the lazy refresh succeeds —
+ * never a hardcoded number, because the JVPA catalog changes upstream and a
+ * baked-in count would silently go stale. JvpaSubmenuTextTest pins this so
+ * the number cannot regress to a literal.
+ */
+internal fun jvpaSubmenuDescription(gameCount: Int): String =
+    "Accessible game packages from JVPA (jeuxvideopouraveugles.fr) that run " +
+        "through RetroArch. $gameCount games are in the catalog; the list refreshes " +
+        "from JVPA each time you open this page."
+
 @Composable
 private fun JvpaSubmenuHome(
     gameCount: Int,
@@ -112,9 +125,7 @@ private fun JvpaSubmenuHome(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Accessible game packages from JVPA (jeuxvideopouraveugles.fr) that run " +
-                "through RetroArch. $gameCount games are in the catalog; the list refreshes " +
-                "from JVPA each time you open this page.",
+            text = jvpaSubmenuDescription(gameCount),
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(modifier = Modifier.height(8.dp))
