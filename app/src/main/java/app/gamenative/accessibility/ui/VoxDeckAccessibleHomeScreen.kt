@@ -84,6 +84,7 @@ import timber.log.Timber
 
 private enum class VoxDeckTab(val title: String) {
     LIBRARY("My Library"),
+    HEARTHSTONE("Hearthstone"),
     AUDIOGAME_MANAGER("Audiogame Manager"),
     JVPA_GAMES("JVPA Games"),
     ACCESSIBILITY_MODS("Accessibility Mods"),
@@ -340,6 +341,8 @@ fun VoxDeckAccessibleHomeScreen(
                     },
                     onRequestUninstall = { item -> pendingUninstallItem = item },
                 )
+
+                VoxDeckTab.HEARTHSTONE -> app.gamenative.accessibility.hearthstone.HearthstoneTab()
 
                 VoxDeckTab.AUDIOGAME_MANAGER -> app.gamenative.accessibility.agm.AudiogameManagerTab(
                     onGameInstalled = { installedPath ->
