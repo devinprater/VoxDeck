@@ -1,0 +1,39 @@
+name: Mali Venus pins
+
+# Reports when tools/venus/pins.env is behind upstream. It does not fail the PR when a pin is
+# behind; it writes the report to the job summary. main is red only when the check itself breaks.
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "tools/venus/**"
+      - "app/src/main/assets/venus/**"
+      - "app/src/main/java/app/gamenative/mali/**"
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Mali/Venus pins against upstream
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          bash tools/venus/check-updates.sh > report.txt 2>&1
+          status=$?
+          cat report.txt
+          echo "### Mali/Venus pin check" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat report.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          case "$status" in
+            0) echo "All pins are current." ;;
+            1) echo "Behind upstream: update the DroidDeck commit (see report)." ;;
+            *) echo "Check failed with exit code $status."; exit "$status" ;;
+          esac
+          exit 0
