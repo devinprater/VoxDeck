@@ -78,9 +78,17 @@ object MaliVenus {
     }
 
     /**
+     * Whether this session stages the patched Mali gamescope payload. Only the active Venus route
+     * uses it; with Venus off (or on any other GPU) the standard payload runs, as on main.
+     */
+    @JvmStatic
+    fun maliGamescopePayload(venusActive: Boolean, gamescopeSession: Boolean): Boolean =
+        venusActive && gamescopeSession
+
+    /**
      * The spoken/logged status of the route. Null on every GPU that is not Mali: the normal path
      * is unchanged there. [probeFailure] names the failed host Vulkan check; [maliGamescope] is
-     * true on a gamescope session, where the Mali GPU stages the patched gamescope payload.
+     * true only when the Venus route stages the patched gamescope payload on a gamescope session.
      */
     @JvmStatic
     fun statusText(

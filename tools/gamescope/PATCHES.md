@@ -4,20 +4,58 @@ These patches come from DroidDeck's `tools/gamescope/patches` (gamescope 3.16.29
 WSI-layer patches (0117, 0119), the non-Adreno/Mali-Venus series (0920-0936) and the forwarded
 producer fence patches (0998, 0999). They are kept here as source for a patched gamescope build.
 
-**Status in VoxDeck:** VoxDeck keeps two bionic gamescope payloads:
+**Status in VoxDeck:** VoxDeck keeps two bionic gamescope payloads, both shipped in the APK assets
+(`app/src/main/assets/`):
 
-* Non-Mali GPUs keep GameNative's published payload `gamescope-gamenative-20261121.1.tzst`
-  (downloaded unchanged; it has GameNative's own `libadrenotools_gamescope.so` WSI shim and
-  `libgndrm_shim.so`).
-* Mali GPUs stage `gamescope-gamenative-20261226.1-mali.tzst`, shipped in the APK assets
-  (`app/src/main/assets/`). It is GameNative's gamescope bionic build (GameNative/gamescope branch
-  `gamenative`, commit `f604d2d`) rebuilt for arm64 with these DroidDeck patches applied; only
-  `bin/gamescope` differs from the current payload (same `NEEDED` list, same payload layout).
-  `GamescopePayload` picks the payload per GPU, stamps `.payload.version` with the variant, and
-  `MaliVenus.statusText` says "Mali gamescope payload active." on a Mali gamescope session.
+* `gamescope-gamenative-20261226.1-voxdeck.tzst` is the standard payload for non-Mali GPUs and for
+  Mali GPUs without the active Venus route. Its `bin/gamescope` is GameNative's published binary
+  unchanged (GameNative's own `libadrenotools_gamescope.so` WSI shim and `libgndrm_shim.so`).
+* `gamescope-gamenative-20261226.2-mali.tzst` is the Mali payload. Its `bin/gamescope` is
+  GameNative's gamescope bionic build (GameNative/gamescope branch `gamenative`, commit `f604d2d`)
+  rebuilt for arm64 with these DroidDeck patches applied (same `NEEDED` list, same payload layout).
+  `GamescopePayload` stages this payload only when `MaliVenus.maliGamescopePayload` is true (the
+  Venus route is active on a gamescope session); with Venus off, or on any other GPU, it stages the
+  standard payload, as on main. `MaliVenus.statusText` says "Mali gamescope payload active." only
+  in that state.
 
-The gamescope display server on Mali/Venus now runs on the patched binary; the X11 display server
-uses the same patched payload (no X11-specific gamescope change was needed).
+Both payloads replace `bin/Xwayland` with a rebuild that takes the payload directory from
+`WLR_XWAYLAND` (see "Xwayland payload path" below). GameNative's published payload
+`gamescope-gamenative-20261121.1.tzst` remains only as a download fallback when a build ships no
+standard asset. The gamescope display server on Mali/Venus runs on the patched binary; the X11
+display server uses the same patched payload (no X11-specific gamescope change was needed).
+
+### Xwayland payload path
+
+GameNative's payload `bin/Xwayland` is built with
+`GN_XWAYLAND_PREFIX=/data/user/0/app.gamenative/files/gamescope` and bakes that prefix into
+Xwayland (`XKB_BASE_DIRECTORY`/`XKB_BIN_DIRECTORY`, the xkbcomp output directory, the server lock
+directory and the adm file). VoxDeck's package is `app.voxdeck` (test build `app.voxdeck.hstest`),
+so Xwayland cannot read `share/X11/xkb`, cannot run `bin/xkbcomp` and fails the virtual core
+keyboard (`XKB: Failed to compile keymap` / `Failed to activate virtual core keyboard: 2`), then
+wlroots reports `Xwayland startup failed, not setting up xwm` and gamescope
+`Failed to initialize wlserver`.
+
+The payload `bin/Xwayland` is rebuilt from GameNative/xserver branch `gamenative-xwayland-24.1.15`
+(project version 24.1.15) with these changes on top of its Android tree:
+
+* new `os/gn_runtime.h`: `gn_runtime_prefix()` reads `VOXDECK_GAMESCOPE_DIR`, else
+  `WLR_XWAYLAND` with `/bin/Xwayland` removed, else the compile-time GameNative prefix;
+* `xkb/xkbInit.c`: a constructor sets `XkbBaseDirectory=<prefix>/share/X11/xkb` and
+  `XkbBinDirectory=<prefix>/bin` from `gn_runtime_prefix()`;
+* `xkb/ddxLoad.c`: `OutputDirectory()` uses `<prefix>/tmp/xkb` first;
+* `os/utils.c`: the server lock directory uses `<prefix>/tmp`;
+* `os/osinit.c`: the adm file uses `<prefix>/adm`.
+
+Build environment: NDK 27.3.13750724; Termux aarch64 prefix from `termuxfs-aarch64.tar` plus
+`android/ci/termux-prefix.sh` (needs host `m4`); host `wayland-scanner` 1.24 (its pkg-config file
+visible to the build and `hw/xwayland/meson.build`'s scanner lookup pointed at it);
+`android/build-xwayland.sh` environment with `GN_XWAYLAND_DEPS_PREFIX` pointing at the Termux
+prefix; after `meson setup`, remove the empty `-Wl,-rpath, ` from `build-android/build.ninja` and
+run `ninja -C build-android`. The result keeps the stock `NEEDED` list and 16 KB page alignment.
+Payloads: the stock and Mali payload trees extracted, `bin/Xwayland` replaced, repacked
+deterministically (`tar --sort=name --mtime=@<epoch> --owner=0 --group=0 --numeric-owner -C stage
+-cf - bin lib share tmp | zstd -19`) as `gamescope-gamenative-20261226.1-voxdeck.tzst` and
+`gamescope-gamenative-20261226.2-mali.tzst`.
 
 ### Bionic build recipe
 
@@ -48,12 +86,13 @@ Source: `https://github.com/GameNative/gamescope`, branch `gamenative`, commit `
   reports `stray --end-group`); libliftoff examples are not built.
 * Payload: the current payload extracted, `bin/gamescope` replaced with the built binary,
   repacked deterministically (`tar --sort=name --mtime=@<epoch> --owner=0 --group=0
-  --numeric-owner -C stage -cf - bin lib share tmp | zstd -19`) as
-  `gamescope-gamenative-20261226.1-mali.tzst`.
+  --numeric-owner -C stage -cf - bin lib share tmp | zstd -19`) as the Mali payload
+  (`gamescope-gamenative-20261226.1-mali.tzst`, superseded by `20261226.2-mali.tzst` with the
+  rebuilt `bin/Xwayland`; the `bin/gamescope` binary is unchanged).
 
 ### Patch status on the bionic build
 
-| Patch | Status in `20261226.1-mali` |
+| Patch | Status in `20261226.2-mali` |
 | --- | --- |
 | 0117, 0119 | Not compiled: they patch the gamescope WSI layer, and GameNative builds with `-Denable_gamescope_wsi_layer=false` (its `libadrenotools_gamescope.so` shim replaces the layer). |
 | 0921 | Applied (Imagination vendor ID 0x1010 uses the single-pixel RCAS shader). |

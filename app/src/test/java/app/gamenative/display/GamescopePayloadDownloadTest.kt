@@ -17,13 +17,13 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Whether the gamescope payload the app fetches on its first gamescope launch really is on the
- * servers it fetches it from.
+ * Whether GameNative's published gamescope payload — the fallback the app downloads when the APK
+ * ships no standard payload asset — really is on the servers it fetches it from.
  *
  * The two hosts mirror `SteamService.fetchFileWithFallback`, and the file name comes from
- * [GamescopePayload.ARCHIVE] — so bumping [GamescopePayload.VERSION] without publishing that
- * archive fails here instead of on a user's first launch. A missing archive, a wrong body or a
- * host that stopped mirroring it is a failure; no network at all is a skip.
+ * [GamescopePayload.PUBLISHED_ARCHIVE] — so bumping that archive without publishing it fails here
+ * instead of on a user's first launch. A missing archive, a wrong body or a host that stopped
+ * mirroring it is a failure; no network at all is a skip.
  */
 @RunWith(RobolectricTestRunner::class)
 class GamescopePayloadDownloadTest {
@@ -32,10 +32,10 @@ class GamescopePayloadDownloadTest {
     fun theArchiveIsPublishedOnBothHosts() {
         assumeNetwork()
 
-        val responses = HOSTS.map { host -> host to head("$host/${GamescopePayload.ARCHIVE}") }
+        val responses = HOSTS.map { host -> host to head("$host/${GamescopePayload.PUBLISHED_ARCHIVE}") }
 
         responses.forEach { (host, rsp) ->
-            assertEquals("$host did not serve ${GamescopePayload.ARCHIVE}", 200, rsp.code)
+            assertEquals("$host did not serve ${GamescopePayload.PUBLISHED_ARCHIVE}", 200, rsp.code)
             assertTrue(
                 "$host served a ${rsp.contentType} (${rsp.length} B), not the archive",
                 rsp.length >= MIN_ARCHIVE_BYTES,
@@ -48,7 +48,7 @@ class GamescopePayloadDownloadTest {
         )
 
         HOSTS.forEach { host ->
-            val magic = firstBytes("$host/${GamescopePayload.ARCHIVE}", ZSTD_MAGIC.size)
+            val magic = firstBytes("$host/${GamescopePayload.PUBLISHED_ARCHIVE}", ZSTD_MAGIC.size)
             assertTrue(
                 "$host did not serve a zstd frame (first bytes ${magic.toHex()})",
                 magic.contentEquals(ZSTD_MAGIC),
@@ -61,7 +61,7 @@ class GamescopePayloadDownloadTest {
         assumeNetwork()
 
         val context: Context = ApplicationProvider.getApplicationContext()
-        val archive = File(context.filesDir, GamescopePayload.ARCHIVE)
+        val archive = File(context.filesDir, GamescopePayload.PUBLISHED_ARCHIVE)
         archive.delete()
         AssetUtils.deleteTree(GamescopeSettings.gamescopeDir(context.filesDir))
 
@@ -69,15 +69,15 @@ class GamescopePayloadDownloadTest {
         // instead of the archive fails here; not via the APK asset, which would hide that.
         val progress = mutableListOf<Float>()
         runBlocking {
-            SteamService.fetchFile("${HOSTS[0]}/${GamescopePayload.ARCHIVE}", archive) { progress.add(it) }
+            SteamService.fetchFile("${HOSTS[0]}/${GamescopePayload.PUBLISHED_ARCHIVE}", archive) { progress.add(it) }
         }
 
-        val published = head("${HOSTS[0]}/${GamescopePayload.ARCHIVE}").length
+        val published = head("${HOSTS[0]}/${GamescopePayload.PUBLISHED_ARCHIVE}").length
         assertEquals("the download is not the published archive", published, archive.length())
         assertTrue("the download reported no progress", progress.isNotEmpty())
         assertTrue("the download never completed", progress.max() > 0.99f)
 
-        val installed = GamescopePayload.install(archive, context.filesDir)
+        val installed = GamescopePayload.install(archive, context.filesDir, GamescopePayload.PUBLISHED_VERSION)
 
         assertEquals(GamescopeSettings.gamescopeDir(context.filesDir), installed)
         assertTrue(
@@ -85,13 +85,16 @@ class GamescopePayloadDownloadTest {
             File(installed, "bin/gamescope").isFile,
         )
         assertEquals(
-            GamescopePayload.VERSION,
+            GamescopePayload.PUBLISHED_VERSION,
             File(installed, ".payload.version").readText().trim(),
         )
-        assertTrue(GamescopePayload.isReady(context.filesDir))
+        assertFalse(
+            "GameNative's published payload is not the VoxDeck fixed payload",
+            GamescopePayload.isReady(context.filesDir),
+        )
         assertFalse(
             "the archive should not outlive the install",
-            File(context.filesDir, GamescopePayload.ARCHIVE).exists(),
+            File(context.filesDir, GamescopePayload.PUBLISHED_ARCHIVE).exists(),
         )
     }
 
@@ -149,7 +152,7 @@ class GamescopePayloadDownloadTest {
 
     /// Skips the test on a machine with no network, where the check would say nothing.
     private fun assumeNetwork() {
-        val reachable = runCatching { head("${HOSTS[0]}/${GamescopePayload.ARCHIVE}").code }.isSuccess
+        val reachable = runCatching { head("${HOSTS[0]}/${GamescopePayload.PUBLISHED_ARCHIVE}").code }.isSuccess
         assumeTrue("No network: the published payload cannot be checked", reachable)
     }
 

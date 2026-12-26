@@ -2600,18 +2600,6 @@ fun XServerScreen(
                                 envVars = envVars,
                                 isWin64 = xServerState.value.wineInfo.isWin64,
                             )
-                            if (isGamescopeSession) {
-                                runBlocking {
-                                    var lastPercent = -1
-                                    GamescopePayload.ensure(context, mali = MaliVenus.isMali(context)) { progress ->
-                                        val percent = (progress * 100).toInt()
-                                        if (percent != lastPercent) {
-                                            lastPercent = percent
-                                            Timber.d("Downloading gamescope payload: $percent%")
-                                        }
-                                    }
-                                }
-                            }
                             extractArm64ecInputDLLs(context, container) // REQUIRED: Uses updated xinput1_3 main.c from x86_64 build, prevents crashes with 3+ players, avoids need for input shim dlls.
                             extractx86_64InputDlls(context, container)
 
@@ -4739,11 +4727,24 @@ private fun setupXEnvironment(
     // container and graphics env vars are in place, before the guest program starts.
     val maliDecision = MaliVenus.decide(context, container, usrGlibc)
     var maliVenusActive = maliDecision.venusActive
-    // The Mali gamescope payload is staged for every Mali GPU (gamescope session); non-Mali GPUs keep the standard payload.
-    val maliGamescopePayload = maliDecision.mali && sessionDisplay == SessionDisplay.GAMESCOPE
     if (maliVenusActive && !VenusComponent.stage(context)) {
         Timber.e("MaliVenus: could not stage the ICD or compat layer; using the normal path")
         maliVenusActive = false
+    }
+    // The Mali gamescope payload is staged only on the active Venus route; Venus off (and
+    // non-Mali GPUs) use the standard payload, as on main.
+    val maliGamescopePayload = MaliVenus.maliGamescopePayload(maliVenusActive, sessionDisplay == SessionDisplay.GAMESCOPE)
+    if (sessionDisplay == SessionDisplay.GAMESCOPE) {
+        runBlocking {
+            var lastPercent = -1
+            GamescopePayload.ensure(context, mali = maliGamescopePayload) { progress ->
+                val percent = (progress * 100).toInt()
+                if (percent != lastPercent) {
+                    lastPercent = percent
+                    Timber.d("Staging gamescope payload: $percent%")
+                }
+            }
+        }
     }
     val guestProgramLauncherComponent = if (usrGlibc) {
         Timber.i("Setting guestProgramLauncherComponent to GlibcProgramLauncherComponent")
