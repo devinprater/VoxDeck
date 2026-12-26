@@ -432,10 +432,12 @@ android {
     // }
 }
 
-// Mali/Venus bionic libraries: every file is rebuilt from source at the revisions pinned in
-// tools/venus/pins.env before a release is assembled or bundled, so a release never carries stale
-// binaries. Needs the NDK, meson/ninja (python3 with mako/pyyaml/packaging), patchelf and
-// git/curl on PATH; see tools/venus/README.md. Debug builds keep the committed copies.
+// Mali/Venus bionic libraries: every file is built from source at the revisions pinned in
+// tools/venus/pins.env. The task refreshes and stages them in app/src/main; it needs the NDK,
+// meson/ninja (python3 with mako/pyyaml/packaging), patchelf and git/curl on PATH (see
+// tools/venus/README.md). The refresh is opt-in (-PrefreshMaliVenus=true) so normal release
+// builds, CI included, and every non-Mali release ship the committed, pinned files without those
+// tools. Debug builds always keep the committed copies.
 val refreshMaliVenusLibraries = tasks.register<Exec>("refreshMaliVenusLibraries") {
     group = "build"
     description = "Rebuild the Mali/Venus bionic libraries from source and stage them in app/src/main"
@@ -449,8 +451,10 @@ val refreshMaliVenusLibraries = tasks.register<Exec>("refreshMaliVenusLibraries"
     )
     outputs.upToDateWhen { false }
 }
-tasks.matching { it.name.matches(Regex("(assemble|bundle).*Release")) }.configureEach {
-    dependsOn(refreshMaliVenusLibraries)
+if (providers.gradleProperty("refreshMaliVenus").orNull == "true") {
+    tasks.matching { it.name.matches(Regex("(assemble|bundle).*Release")) }.configureEach {
+        dependsOn(refreshMaliVenusLibraries)
+    }
 }
 
 dependencies {

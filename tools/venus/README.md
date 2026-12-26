@@ -36,9 +36,12 @@ these bionic vtest files before VoxDeck built them from source. No VoxDeck build
 
 * Manual: set the pins in `tools/venus/pins.env`, run
   `tools/venus/ci-build.sh --stage`, commit the pin and the rebuilt files together.
-* Release builds: the Gradle task `refreshMaliVenusLibraries` runs `ci-build.sh --stage` and every
-  `assemble*Release` / `bundle*Release` task depends on it (`app/build.gradle.kts`), so a release
-  never ships libraries that differ from `pins.env`. Debug builds reuse the committed files.
+* Release builds: pass `-PrefreshMaliVenus=true` to an `assemble*Release` / `bundle*Release` task
+  (for example `./gradlew -PrefreshMaliVenus=true :app:bundleModernRelease`) to make it depend on
+  the Gradle task `refreshMaliVenusLibraries`, which runs `ci-build.sh --stage` first, so that
+  release never ships libraries that differ from `pins.env`. Without the property, release builds
+  ship the committed, pinned files and need no extra tools; debug builds always reuse the
+  committed files.
 * Drift report: `tools/venus/check-updates.sh` compares the pins with upstream (DroidDeck
   `tools/venus` and `tools/gamescope` changes since `DROIDDECK_COMMIT`, DroidDeck-Components'
   newest `venus.tzst` release, Mesa, virglrenderer, libepoxy and Vulkan-Headers tags). The
