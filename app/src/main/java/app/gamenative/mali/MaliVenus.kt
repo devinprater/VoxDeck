@@ -112,9 +112,13 @@ object MaliVenus {
 
     /** Adds the Venus env to the guest env, replacing the wrapper ICD extractGraphicsDriverFiles selected. */
     @JvmStatic
-    fun applySessionEnv(envVars: EnvVars, context: Context) {
-        put(envVars, VenusComponent.guestEnv(context))
-        Timber.i("MaliVenus: Venus path active; ICD %s", VenusComponent.icd(context))
+    fun applySessionEnv(envVars: EnvVars, context: Context, gamescope: Boolean = false) {
+        put(envVars, VenusComponent.guestEnv(context, gamescope))
+        Timber.i(
+            "MaliVenus: Venus path active; ICD %s, MESA_VK_WSI_DEBUG=%s",
+            VenusComponent.icd(context),
+            VenusComponent.wsiDebug(gamescope),
+        )
     }
 
     /** Keeps a previously staged compat layer idle in a Mali session that uses the normal path. */

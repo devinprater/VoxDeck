@@ -5008,7 +5008,7 @@ private fun setupXEnvironment(
 
     // Apply the Mali route last so it replaces the wrapper ICD extractGraphicsDriverFiles selected.
     if (maliVenusActive) {
-        MaliVenus.applySessionEnv(envVars, context)
+        MaliVenus.applySessionEnv(envVars, context, gamescope = sessionDisplay == SessionDisplay.GAMESCOPE)
     } else if (maliDecision.mali) {
         MaliVenus.applyNormalEnv(envVars)
     }

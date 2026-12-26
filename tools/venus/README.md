@@ -85,10 +85,18 @@ the pin and the rebuilt libraries together.
   for the next launch".
 * Env vars on the Venus route (`VenusComponent.guestEnv`, DroidDeck's list plus explicit sync):
   `VK_ICD_FILENAMES=<files>/venus/virtio_icd.json`, `VN_DEBUG=vtest`,
-  `VTEST_SOCKET_NAME=<files>/venus/vtest.sock`, `MESA_VK_WSI_DEBUG=sw`,
-  `DROIDDECK_MALI_COMPAT=1`, `DD_VENUS=1`, `GAMESCOPE_NO_YCBCR_SAMPLERS=1`,
-  `GAMESCOPE_DISABLE_EXPLICIT_SYNC=1`. VoxDeck already sets `XWAYLAND_NO_GLAMOR=1` on
-  non-Adreno gamescope sessions and `GALLIUM_DRIVER=zink`.
+  `VTEST_SOCKET_NAME=<files>/venus/vtest.sock`, `MESA_VK_WSI_DEBUG=sw,noshm` on X11 (and
+  `MESA_VK_WSI_DEBUG=sw` on gamescope), `DROIDDECK_MALI_COMPAT=1`, `DD_VENUS=1`,
+  `GAMESCOPE_NO_YCBCR_SAMPLERS=1`, `GAMESCOPE_DISABLE_EXPLICIT_SYNC=1`. VoxDeck already sets
+  `XWAYLAND_NO_GLAMOR=1` on non-Adreno gamescope sessions and `GALLIUM_DRIVER=zink`.
+
+On X11, Mesa's software WSI would otherwise pick its SHM pixmap path: VoxDeck's X server
+advertises MIT-SHM, DRI3 and Present, but `MITSHMExtension` has no CreatePixmap (opcode 5), so
+`x11_image_init`'s `xcb_shm_create_pixmap` fails, `PresentExtension.presentPixmap` throws
+`BadPixmap` on the missing pixmap, and no frame reaches the window while the game keeps
+running. `noshm` clears `wants_shm`/`has_mit_shm`, so `x11_present_to_x11_sw` uses
+`xcb_put_image`, which the X server implements (`DrawRequests.putImage`). Gamescope stays on
+`sw` because its Wayland backend presents through shared memory.
 
 ## gamescope WSI patches and Mali payload
 

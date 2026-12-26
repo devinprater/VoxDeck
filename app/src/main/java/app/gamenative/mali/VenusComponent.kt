@@ -107,28 +107,38 @@ class VenusComponent(private val context: Context) : EnvironmentComponent() {
                 File(context.applicationInfo.nativeLibraryDir, TEST_SERVER).isFile
         }.getOrDefault(false)
 
+        /**
+         * Mesa WSI debug flags. Gamescope (Wayland) has no DRI3, so [sw] makes Mesa present
+         * through shared memory. VoxDeck's X11 server advertises DRI3 and Present but has no
+         * MIT-SHM CreatePixmap, so with [sw] alone Mesa makes SHM pixmaps that never exist and
+         * Present drops every frame. [noshm] makes Mesa use its PutImage path on X11.
+         */
+        @JvmStatic
+        fun wsiDebug(gamescope: Boolean): String = if (gamescope) "sw" else "sw,noshm"
+
         /** What the guest needs to find the ICD and the server (DroidDeck's VenusComponent.guestEnv). */
         @JvmStatic
-        fun guestEnv(context: Context): List<String> {
-            val dir = dir(context)
-            return listOf(
-                "VK_ICD_FILENAMES=" + File(dir, ICD).path,
-                "VN_DEBUG=vtest",
-                "VTEST_SOCKET_NAME=" + socket(context).path,
-                // Xwayland has no DRI3 without a DRM node, so swapchains present through shared memory.
-                "MESA_VK_WSI_DEBUG=sw",
-                // The Mali compatibility layer in every process but gamescope, not only Wine: Zink
-                // (Steam's GL, Xwayland's glamor) requires robustness2's nullDescriptor, which the
-                // layer stands in for.
-                "DROIDDECK_MALI_COMPAT=1",
-                "DD_VENUS=1",
-                // gamescope's composite layout without immutable YCbCr samplers from the start
-                // (DroidDeck patch 0930): Mali through Venus refused composite pipelines with them.
-                "GAMESCOPE_NO_YCBCR_SAMPLERS=1",
-                // Mali has no DRM syncobjs; the nested backends use implicit sync.
-                "GAMESCOPE_DISABLE_EXPLICIT_SYNC=1",
-            )
-        }
+        fun guestEnv(context: Context, gamescope: Boolean = false): List<String> =
+            guestEnv(dir(context), socket(context).path, gamescope)
+
+        /** Pure form of [guestEnv] for JVM tests. */
+        @JvmStatic
+        fun guestEnv(dir: File, socketPath: String, gamescope: Boolean): List<String> = listOf(
+            "VK_ICD_FILENAMES=" + File(dir, ICD).path,
+            "VN_DEBUG=vtest",
+            "VTEST_SOCKET_NAME=" + socketPath,
+            "MESA_VK_WSI_DEBUG=" + wsiDebug(gamescope),
+            // The Mali compatibility layer in every process but gamescope, not only Wine: Zink
+            // (Steam's GL, Xwayland's glamor) requires robustness2's nullDescriptor, which the
+            // layer stands in for.
+            "DROIDDECK_MALI_COMPAT=1",
+            "DD_VENUS=1",
+            // gamescope's composite layout without immutable YCbCr samplers from the start
+            // (DroidDeck patch 0930): Mali through Venus refused composite pipelines with them.
+            "GAMESCOPE_NO_YCBCR_SAMPLERS=1",
+            // Mali has no DRM syncobjs; the nested backends use implicit sync.
+            "GAMESCOPE_DISABLE_EXPLICIT_SYNC=1",
+        )
 
         /**
          * Stages the ICD, the compat layer and their manifests. Returns false on any I/O error so

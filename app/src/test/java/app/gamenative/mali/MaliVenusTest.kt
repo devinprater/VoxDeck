@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class MaliVenusTest {
     @Test
@@ -91,6 +92,21 @@ class MaliVenusTest {
             ),
         )
         assertNull(MaliVenus.statusText(mali = false, venusActive = false, available = true, toggleOn = true, maliGamescope = true))
+    }
+
+    @Test
+    fun `venus env skips shm pixmaps on X11 and keeps shm for gamescope`() {
+        val dir = File("/data/venus")
+        val x11 = VenusComponent.guestEnv(dir, "/data/venus/vtest.sock", gamescope = false)
+        assertTrue(x11.contains("MESA_VK_WSI_DEBUG=sw,noshm"))
+        assertFalse(x11.contains("MESA_VK_WSI_DEBUG=sw"))
+        assertTrue(x11.contains("VK_ICD_FILENAMES=/data/venus/virtio_icd.json"))
+        assertTrue(x11.contains("DROIDDECK_MALI_COMPAT=1"))
+        assertTrue(x11.contains("VN_DEBUG=vtest"))
+
+        val gamescope = VenusComponent.guestEnv(dir, "/data/venus/vtest.sock", gamescope = true)
+        assertTrue(gamescope.contains("MESA_VK_WSI_DEBUG=sw"))
+        assertFalse(gamescope.contains("MESA_VK_WSI_DEBUG=sw,noshm"))
     }
 
     @Test
