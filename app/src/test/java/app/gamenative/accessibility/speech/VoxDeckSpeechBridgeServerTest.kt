@@ -59,6 +59,71 @@ class VoxDeckSpeechBridgeServerTest {
     }
 
     @Test
+    fun `empty interrupting speak cancels current speech`() {
+        var spoken = false
+        var cancelled = false
+
+        val ok = VoxDeckSpeechBridgeServer.handleJsonLine(
+            line = """{"op":"speak","source":"tolk","token":"abc","interrupt":true,"text":""}""",
+            expectedToken = "abc",
+            onSpeak = { _, _ -> spoken = true },
+            onCancel = { cancelled = true },
+        )
+
+        assertTrue(ok)
+        assertTrue(cancelled)
+        assertFalse(spoken)
+    }
+
+    @Test
+    fun `whitespace interrupting speak cancels current speech`() {
+        var spoken = false
+        var cancelled = false
+
+        VoxDeckSpeechBridgeServer.handleJsonLine(
+            line = """{"op":"speak","source":"tolk","interrupt":true,"text":"   "}""",
+            expectedToken = "",
+            onSpeak = { _, _ -> spoken = true },
+            onCancel = { cancelled = true },
+        )
+
+        assertTrue(cancelled)
+        assertFalse(spoken)
+    }
+
+    @Test
+    fun `empty non-interrupting speak does not cancel speech`() {
+        var spoken = false
+        var cancelled = false
+
+        VoxDeckSpeechBridgeServer.handleJsonLine(
+            line = """{"op":"speak","source":"tolk","interrupt":false,"text":""}""",
+            expectedToken = "",
+            onSpeak = { _, _ -> spoken = true },
+            onCancel = { cancelled = true },
+        )
+
+        assertFalse(cancelled)
+        assertFalse(spoken)
+    }
+
+    @Test
+    fun `empty interrupting ssml cancels current speech`() {
+        var spoken = false
+        var cancelled = false
+
+        VoxDeckSpeechBridgeServer.handleJsonLine(
+            line = """{"op":"ssml","source":"nvda","interrupt":true,"text":"<speak> </speak>"}""",
+            expectedToken = "",
+            onSpeak = { _, _ -> spoken = true },
+            onCancel = { cancelled = true },
+        )
+
+        assertTrue(cancelled)
+        assertFalse(spoken)
+    }
+
+    @Test
     fun `ssml strips markup and decodes entities`() {
         val plain = VoxDeckSpeechBridgeServer.stripSsml(
             """<speak>HP &amp; MP <break time="100ms"/> <b>100</b> &lt;full&gt;</speak>""",
