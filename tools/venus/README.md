@@ -104,12 +104,15 @@ and gamescope display servers; the gamescope display server on Mali/Venus still 
 
 Before routing to Venus, `MaliVenus.decide` runs `HostVulkanProbe` (`libhostvkprobe.so`, source
 and build script in `tools/hostvkprobe`). It probes the phone's real Vulkan driver for Vulkan 1.2,
-the six DXVK-required features (`fillModeNonSolid`, `multiViewport`, `shaderClipDistance`,
-`shaderCullDistance`, `textureCompressionBC`, `robustBufferAccess2`),
 `VK_KHR_external_memory_fd`/`VK_KHR_external_semaphore_fd`, and device-local/host-visible memory
-types. Only a passing probe routes to Venus. A failure speaks one short line naming the failed
-check ("Mali normal graphics active. Venus probe failed: ...") and uses the normal path; load,
-call and parse failures are caught, so an unexpected Mali driver does not crash.
+types. The six DXVK-required features (`fillModeNonSolid`, `multiViewport`, `shaderClipDistance`,
+`shaderCullDistance`, `textureCompressionBC`, `robustBufferAccess2`) are written to the output as
+`feat_*` lines for diagnostics only and never fail the probe: Mali drivers lack them, and the
+Mali compat Vulkan layer that the Venus route stages in the guest reports and emulates them for
+DXVK. The full probe output is logged, so the next launch log shows every `feat_*` value. Only a
+passing probe routes to Venus. A failure speaks one short line naming the failed check ("Mali
+normal graphics active. Venus probe failed: ...") and uses the normal path; load, call and parse
+failures are caught, so an unexpected Mali driver does not crash.
 
 ## Not verified here
 

@@ -1,21 +1,22 @@
 // Host Vulkan capability probe for VoxDeck's Mali/Venus route.
 //
 // Runs in the app process, loads the phone's own Vulkan loader (libvulkan.so) and answers one
-// question: can this GPU host the DXVK requirement set and the external-memory/semaphore path
-// the Venus route needs? It never assumes a driver feature: every pointer is checked, every
-// VkResult is checked, and any failure comes back as a line for the caller to speak and log.
+// question: can this GPU host the Vulkan 1.2, external-memory/semaphore and memory-type
+// requirements of the Venus route? It never assumes a driver feature: every pointer is checked,
+// every VkResult is checked, and any failure comes back as a line for the caller to speak and log.
 //
 // Output is key=value lines. On failure:
 //   ok=0
 //   failed=<token>        (loader, vulkan_version, instance, functions, device, extensions,
-//                          external_memory_fd, external_semaphore_fd, features,
-//                          feature_<name>, memory_types)
+//                          external_memory_fd, external_semaphore_fd, memory_types)
 //   detail=<human text>
-// Diagnostics gathered before the failure (device, api, ext_*, feat_*, mem_*) are still printed.
+// Diagnostics (device, api, ext_*, feat_*, mem_*) are printed on success and failure.
 //
-// DXVK refuses a GPU without these six (DroidDeck layer: tools/venus/layer/mali_compat.h):
-// fillModeNonSolid, multiViewport, shaderClipDistance, shaderCullDistance, textureCompressionBC
-// and robustBufferAccess2.
+// The feat_* lines are diagnostics only and never fail the probe. DXVK requires six features on
+// the Vulkan device it sees (DroidDeck layer: tools/venus/layer/mali_compat.h): fillModeNonSolid,
+// multiViewport, shaderClipDistance, shaderCullDistance, textureCompressionBC and
+// robustBufferAccess2. Mali drivers lack them, and the Mali compat Vulkan layer that the Venus
+// route stages in the guest reports and emulates them. So the phone driver does not need them.
 
 #include <dlfcn.h>
 #include <jni.h>
@@ -290,15 +291,10 @@ static void probe(char *out, size_t out_size) {
     if (!ext_external_semaphore_fd) {
         FAIL("external_semaphore_fd", "device has no VK_KHR_external_semaphore_fd");
     }
-    if (!feat_fill_mode) FAIL("feature_fillModeNonSolid", "feature fillModeNonSolid is missing");
-    if (!feat_multi_viewport) FAIL("feature_multiViewport", "feature multiViewport is missing");
-    if (!feat_clip_distance) FAIL("feature_shaderClipDistance", "feature shaderClipDistance is missing");
-    if (!feat_cull_distance) FAIL("feature_shaderCullDistance", "feature shaderCullDistance is missing");
-    if (!feat_bc) FAIL("feature_textureCompressionBC", "feature textureCompressionBC is missing");
-    if (!feat_robust_buffer_access2) {
-        if (!ext_robustness2) FAIL("feature_robustBufferAccess2", "VK_EXT_robustness2 is missing");
-        FAIL("feature_robustBufferAccess2", "feature robustBufferAccess2 is missing");
-    }
+    // The six DXVK features (fillModeNonSolid, multiViewport, shaderClipDistance, shaderCullDistance,
+    // textureCompressionBC, robustBufferAccess2) are not checked here. The Mali compat Vulkan layer
+    // in the guest reports and emulates them, so a missing one on the phone driver does not block
+    // Venus. They are written below as feat_* diagnostics only.
     if (mem_type_count == 0 || !mem_device_local || !mem_host_visible) {
         FAIL("memory_types", "no %s%s%s memory type", !mem_device_local ? "device-local" : "",
              (!mem_device_local && !mem_host_visible) ? " and " : "",

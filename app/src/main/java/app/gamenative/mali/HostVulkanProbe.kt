@@ -7,9 +7,12 @@ import timber.log.Timber
  *
  * The probe itself is `libhostvkprobe.so` (source and build recipe in `tools/hostvkprobe`). It asks
  * the phone's own Vulkan loader (not Venus) for the checks the route depends on: Vulkan 1.2,
- * the six DXVK-required features, `VK_KHR_external_memory_fd` and
- * `VK_KHR_external_semaphore_fd`, and device-local/host-visible memory types. Every native failure
- * and every parse/load failure comes back as a [Result] with a short [failureText]; nothing here
+ * `VK_KHR_external_memory_fd` and `VK_KHR_external_semaphore_fd`, and device-local/host-visible
+ * memory types. The `feat_*` lines (the six DXVK-required features and more) are diagnostics only:
+ * the Mali compat Vulkan layer that the Venus route stages reports and emulates those features in
+ * the guest, so a Mali driver that lacks them still routes to Venus. The full probe output is
+ * logged as one line, so a device report shows every `feat_*` value. Every native failure and
+ * every parse/load failure comes back as a [Result] with a short [failureText]; nothing here
  * throws to the caller, so an unexpected Mali driver falls back to the normal path.
  */
 object HostVulkanProbe {
@@ -58,6 +61,8 @@ object HostVulkanProbe {
             Timber.w(t, "Host Vulkan probe could not run; using the normal path")
             return Result(false, "native", "probe library could not run", "", "", emptyMap())
         }
+        // Full output as one line: the next launch log shows every feat_* value, also when ok=1.
+        Timber.i("Host Vulkan probe raw output: %s", raw.orEmpty().replace("\n", " ").trim())
         return parse(raw)
     }
 
