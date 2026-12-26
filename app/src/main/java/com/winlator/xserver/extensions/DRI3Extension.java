@@ -2,6 +2,7 @@ package com.winlator.xserver.extensions;
 
 import static com.winlator.xserver.XClientRequestHandler.RESPONSE_CODE_SUCCESS;
 
+import app.gamenative.mali.VenusTrace;
 import com.winlator.core.Callback;
 import com.winlator.renderer.AHBImage;
 import com.winlator.renderer.GPUImage;
@@ -183,6 +184,10 @@ public class DRI3Extension implements Extension {
     @Override
     public void handleRequest(XClient client, XInputStream inputStream, XOutputStream outputStream) throws IOException, XRequestError {
         int opcode = client.getRequestData();
+        if (VenusTrace.shouldLog("dri3:" + opcode + ":" + client.resourceIDBase, 2, 300)) {
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "DRI3 request client=0x%x opcode=%d", client.resourceIDBase, opcode));
+        }
         switch (opcode) {
             case ClientOpcodes.QUERY_VERSION :
                 queryVersion(client, inputStream, outputStream);
@@ -203,6 +208,10 @@ public class DRI3Extension implements Extension {
                 }
                 break;
             default:
+                if (VenusTrace.isEnabled()) {
+                    VenusTrace.log(String.format(java.util.Locale.US,
+                            "DRI3 unsupported opcode=%d client=0x%x", opcode, client.resourceIDBase));
+                }
                 throw new BadImplementation();
         }
     }

@@ -108,10 +108,14 @@ class VenusComponent(private val context: Context) : EnvironmentComponent() {
         }.getOrDefault(false)
 
         /**
-         * Mesa WSI debug flags. Gamescope (Wayland) has no DRI3, so [sw] makes Mesa present
-         * through shared memory. VoxDeck's X11 server advertises DRI3 and Present but has no
-         * MIT-SHM CreatePixmap, so with [sw] alone Mesa makes SHM pixmaps that never exist and
-         * Present drops every frame. [noshm] makes Mesa use its PutImage path on X11.
+         * Mesa WSI debug flags. Mesa 26.2.5 reads MESA_VK_WSI_DEBUG in wsi_device_init, but for
+         * this Venus ICD the X11 path is already fixed: the ICD is built with
+         * -Dplatforms=android,x11 (so VK_USE_PLATFORM_ANDROID_KHR is set and
+         * EXT_external_memory_dma_buf is not exposed), which makes vn_wsi_init force wsi->sw, and
+         * without EXT_external_memory_host wsi_x11_connection_create sets has_mit_shm = false
+         * (MIT-SHM CreatePixmap is never used even though VoxDeck advertises MIT-SHM). So [sw]
+         * and [noshm] do not change the X11 path; both X11 and gamescope present through
+         * software WSI. Kept so the env stays explicit and gamescope stays [sw].
          */
         @JvmStatic
         fun wsiDebug(gamescope: Boolean): String = if (gamescope) "sw" else "sw,noshm"

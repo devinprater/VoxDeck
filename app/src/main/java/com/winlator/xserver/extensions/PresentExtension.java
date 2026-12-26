@@ -4,6 +4,8 @@ import static com.winlator.xserver.XClientRequestHandler.RESPONSE_CODE_SUCCESS;
 
 import android.util.SparseArray;
 
+import app.gamenative.mali.VenusTrace;
+
 import com.winlator.renderer.ASurfaceRenderer;
 import com.winlator.renderer.GPUImage;
 import com.winlator.renderer.Texture;
@@ -32,6 +34,15 @@ import java.io.IOException;
 
 public class PresentExtension implements Extension {
     public static final byte MAJOR_OPCODE = -103;
+
+    // Mali/Venus X11 presents with core PutImage into the window content. Keep that content
+    // CPU-backed there instead of swapping to a GPUImage AHB texture, whose CPU writes are not
+    // unlocked/flushed by the renderer's non-scanout AHB path. Other GPUs never set this.
+    private static volatile boolean keepCpuWindowContent = false;
+
+    public static void setKeepCpuWindowContent(boolean value) {
+        keepCpuWindowContent = value;
+    }
     public enum Kind { PIXMAP, MSC_NOTIFY }
     public enum Mode { COPY, FLIP, SKIP }
 
@@ -300,10 +311,23 @@ public class PresentExtension implements Extension {
         inputStream.skip(client.getRemainingRequestLength());
 
         final Window window = client.xServer.windowManager.getWindow(windowId);
-        if (window == null) throw new BadWindow(windowId);
+        if (window == null) {
+            if (VenusTrace.isEnabled()) {
+                VenusTrace.log(String.format(java.util.Locale.US,
+                        "PresentPixmap BadWindow win=0x%x client=0x%x", windowId, client.resourceIDBase));
+            }
+            throw new BadWindow(windowId);
+        }
 
         final Pixmap pixmap = client.xServer.pixmapManager.getPixmap(pixmapId);
-        if (pixmap == null) throw new BadPixmap(pixmapId);
+        if (pixmap == null) {
+            if (VenusTrace.isEnabled()) {
+                VenusTrace.log(String.format(java.util.Locale.US,
+                        "PresentPixmap BadPixmap win=0x%x pixmap=0x%x client=0x%x",
+                        windowId, pixmapId, client.resourceIDBase));
+            }
+            throw new BadPixmap(pixmapId);
+        }
 
         Drawable content = window.getContent();
         int contentDepth = content.visual.depth;
@@ -315,6 +339,13 @@ public class PresentExtension implements Extension {
         final XServerRenderer xr = client.xServer.getRenderer();
         final VulkanRenderer vr = (xr instanceof VulkanRenderer) ? (VulkanRenderer) xr : null;
         final ASurfaceRenderer asr = (xr instanceof ASurfaceRenderer) ? (ASurfaceRenderer) xr : null;
+        if (VenusTrace.shouldLog("present:" + windowId, 3, 300)) {
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "PresentPixmap win=0x%x pixmap=0x%x client=0x%x mapped=%b pixmap=%dx%d depth=%d/%d renderer=%s",
+                    windowId, pixmapId, client.resourceIDBase, window.attributes.isMapped(),
+                    pixmap.drawable.width, pixmap.drawable.height, contentDepth, pixmapDepth,
+                    xr != null ? xr.getClass().getSimpleName() : "null"));
+        }
         final int targetFps = this.frameRateLimit;
 
         long ust = System.nanoTime() / 1000;
@@ -360,7 +391,18 @@ public class PresentExtension implements Extension {
         Window window = client.xServer.windowManager.getWindow(windowId);
         if (window == null) throw new BadWindow(windowId);
 
-        if (GPUImage.isSupported() && !mask.isEmpty()) {
+        if (VenusTrace.isEnabled()) {
+            Drawable content = window.getContent();
+            Texture tex = content != null ? content.getTexture() : null;
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "Present SelectInput win=0x%x client=0x%x mask=0x%x gpuImage=%b keepCpu=%b size=%dx%d mapped=%b tex=%s",
+                    windowId, client.resourceIDBase, mask.getBits(), GPUImage.isSupported(),
+                    keepCpuWindowContent, content != null ? content.width : 0,
+                    content != null ? content.height : 0, window.attributes.isMapped(),
+                    tex != null ? tex.getClass().getSimpleName() : "null"));
+        }
+
+        if (GPUImage.isSupported() && !mask.isEmpty() && !keepCpuWindowContent) {
             Drawable content = window.getContent();
             final Texture oldTexture = content.getTexture();
             if (oldTexture != null && !(oldTexture instanceof GPUImage)) {
@@ -409,6 +451,10 @@ public class PresentExtension implements Extension {
                 }
                 break;
             default:
+                if (VenusTrace.isEnabled()) {
+                    VenusTrace.log(String.format(java.util.Locale.US,
+                            "Present unsupported opcode=%d client=0x%x", opcode, client.resourceIDBase));
+                }
                 throw new BadImplementation();
         }
     }

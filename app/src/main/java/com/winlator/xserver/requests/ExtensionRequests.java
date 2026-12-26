@@ -2,6 +2,7 @@ package com.winlator.xserver.requests;
 
 import static com.winlator.xserver.XClientRequestHandler.RESPONSE_CODE_SUCCESS;
 
+import app.gamenative.mali.VenusTrace;
 import com.winlator.xconnector.XInputStream;
 import com.winlator.xconnector.XOutputStream;
 import com.winlator.xconnector.XStreamLock;
@@ -20,6 +21,15 @@ public abstract class ExtensionRequests {
         String name = inputStream.readString8(length);
         Extension extension = client.xServer.getExtensionByName(name);
         Timber.d("QueryExtension: name=%s present=%b opcode=%d", name, extension != null, extension != null ? extension.getMajorOpcode() : -1);
+        if (VenusTrace.isEnabled()
+                && (name.equals("Present") || name.equals("DRI3") || name.equals("MIT-SHM")
+                    || name.equals("XFIXES") || name.equals("RANDR") || name.equals("XWAYLAND")
+                    || name.equals("SYNC"))) {
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "QueryExtension client=0x%x name=%s present=%b opcode=%d",
+                    client.resourceIDBase, name, extension != null,
+                    extension != null ? extension.getMajorOpcode() : -1));
+        }
         try (XStreamLock lock = outputStream.lock()) {
             outputStream.writeByte(RESPONSE_CODE_SUCCESS);
             outputStream.writeByte((byte)0);

@@ -2,11 +2,13 @@ package com.winlator.xserver.requests;
 
 import static com.winlator.xserver.XClientRequestHandler.RESPONSE_CODE_SUCCESS;
 
+import app.gamenative.mali.VenusTrace;
 import com.winlator.xconnector.XInputStream;
 import com.winlator.xconnector.XOutputStream;
 import com.winlator.xconnector.XStreamLock;
 import com.winlator.xserver.Drawable;
 import com.winlator.xserver.GraphicsContext;
+import com.winlator.xserver.Window;
 import com.winlator.xserver.XClient;
 import com.winlator.xserver.errors.BadDrawable;
 import com.winlator.xserver.errors.BadGraphicsContext;
@@ -57,6 +59,16 @@ public abstract class DrawRequests {
                 break;
             case Z_PIXMAP:
                 if (leftPad == 0) {
+                    if (VenusTrace.isEnabled()) {
+                        Window window = client.xServer.windowManager.getWindow(drawableId);
+                        ByteBuffer drawableData = drawable.getData();
+                        int stride = drawableData != null && drawable.height > 0
+                                ? drawableData.capacity() / (drawable.height * 4) : 0;
+                        VenusTrace.putImage(drawableId, width, height, dstY, depth,
+                                drawable.width, drawable.height,
+                                window != null && window.attributes.isMapped(),
+                                data, length, stride);
+                    }
                     drawable.drawImage((short)0, (short)0, dstX, dstY, width, height, depth, data, width, height);
                 }
                 else throw new BadMatch();

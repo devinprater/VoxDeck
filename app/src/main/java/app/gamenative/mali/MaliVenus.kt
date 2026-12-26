@@ -119,6 +119,10 @@ object MaliVenus {
             VenusComponent.icd(context),
             VenusComponent.wsiDebug(gamescope),
         )
+        VenusTrace.log(
+            "env: MESA_VK_WSI_DEBUG=${envVars.get("MESA_VK_WSI_DEBUG")} VK_ICD_FILENAMES=${envVars.get("VK_ICD_FILENAMES")} " +
+                "DXVK_LOG_LEVEL=${envVars.get("DXVK_LOG_LEVEL")} DXVK_LOG_PATH=${envVars.get("DXVK_LOG_PATH")}",
+        )
     }
 
     /** Keeps a previously staged compat layer idle in a Mali session that uses the normal path. */

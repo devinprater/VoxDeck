@@ -107,6 +107,7 @@ import app.gamenative.data.GameSource
 import app.gamenative.data.GyroSettings
 import app.gamenative.mali.MaliVenus
 import app.gamenative.mali.VenusComponent
+import app.gamenative.mali.VenusTrace
 import app.gamenative.gamefixes.GameFixesRegistry
 import app.gamenative.gamefixes.GameInputCompatibility
 import app.gamenative.inputcontrols.ControlProfileService
@@ -4631,6 +4632,8 @@ private fun setupXEnvironment(
     val session = guestSession.incrementAndGet()
     val isX11Display = sessionDisplay == SessionDisplay.X11
     ProcessHelper.hardKillStaleWineProcesses()
+    VenusTrace.stop()
+    PresentExtension.setKeepCpuWindowContent(false)
 
     val gameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
     val lc_all = container!!.lC_ALL
@@ -4730,6 +4733,19 @@ private fun setupXEnvironment(
     if (maliVenusActive && !VenusComponent.stage(context)) {
         Timber.e("MaliVenus: could not stage the ICD or compat layer; using the normal path")
         maliVenusActive = false
+    }
+    // Mali Venus X11: Mesa's Venus WSI always presents with core PutImage into the window's
+    // content drawable. Keep that content CPU-backed there; the Present/GPUImage AHB swap is for
+    // GPU presentation, and the renderer's non-scanout AHB path does not unlock/flush CPU writes.
+    PresentExtension.setKeepCpuWindowContent(maliVenusActive && sessionDisplay == SessionDisplay.X11)
+    val traceFile = logFile
+    if (maliVenusActive && traceFile != null) {
+        VenusTrace.start(
+            traceFile,
+            "session app=$appId display=$sessionDisplay driver=${xServerState.value.graphicsDriver} " +
+                "displayRenderer=${container?.displayRenderer} presentMode=${container?.rendererPresentMode} " +
+                "wsiDebug=${VenusComponent.wsiDebug(sessionDisplay == SessionDisplay.GAMESCOPE)}",
+        )
     }
     // The Mali gamescope payload is staged only on the active Venus route; Venus off (and
     // non-Mali GPUs) use the standard payload, as on main.

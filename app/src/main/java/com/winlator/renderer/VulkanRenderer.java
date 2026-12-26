@@ -7,6 +7,7 @@ import android.view.Surface;
 import android.widget.Toast;
 
 import app.gamenative.R;
+import app.gamenative.mali.VenusTrace;
 import com.winlator.widget.FrameRating;
 import com.winlator.widget.XServerRendererView;
 import com.winlator.widget.XServerView;
@@ -438,6 +439,18 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
                 xServer.windowManager.rootWindow.getX(),
                 xServer.windowManager.rootWindow.getY());
         }
+        if (VenusTrace.isEnabled()) {
+            StringBuilder sb = new StringBuilder("count=").append(newList.size());
+            for (RenderableWindow rw : newList) {
+                Drawable d = rw.content;
+                sb.append(" [0x").append(Integer.toHexString(d.id)).append(' ')
+                  .append(d.width).append('x').append(d.height)
+                  .append('@').append(rw.rootX).append(',').append(rw.rootY)
+                  .append(" tex=").append(d.getTexture() != null ? d.getTexture().getClass().getSimpleName() : "null")
+                  .append(" buf=").append(d.getBuffer() != null).append(']');
+            }
+            VenusTrace.scene(sb.toString());
+        }
         synchronized (lock) {
             renderableWindows = newList;
             pushRenderList(newList);
@@ -601,6 +614,16 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
         int rx = window.getRootX();
         int ry = window.getRootY();
         long drawableId = did(drawable);
+
+        if (VenusTrace.shouldLog("content:" + drawable.id, 3, 4200)) {
+            Texture t = drawable.getTexture();
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "Renderer content win=0x%x drawable=0x%x size=%dx%d mapped=%b tex=%s stride=%s buf=%b nativeMode=%b",
+                    window.id, drawable.id, drawable.width, drawable.height,
+                    window.attributes.isMapped(), t != null ? t.getClass().getSimpleName() : "null",
+                    t instanceof NativeTexture ? String.valueOf(((NativeTexture) t).getStride()) : "-",
+                    drawable.getBuffer() != null, nativeMode));
+        }
 
         synchronized (drawable.renderLock) {
             if (drawable.getTexture() instanceof GPUImage) {
