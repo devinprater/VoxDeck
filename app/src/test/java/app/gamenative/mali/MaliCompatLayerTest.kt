@@ -16,7 +16,9 @@ class MaliCompatLayerTest {
     @Test
     fun manifestMatchesTheLayersOwnDisableKey() {
         // org.json is a stub in plain unit tests: read the manifest's disable_environment by pattern.
-        val json = repoFile("tools/venus/layer/VkLayer_droiddeck_mali_compat.json").readText()
+        val json = repoFile(
+            "app/src/main/assets/venus/linuxfs/usr/local/share/vulkan/implicit_layer.d/VkLayer_droiddeck_mali_compat.json",
+        ).readText()
         val name = Regex("\"name\"\\s*:\\s*\"([^\"]+)\"").find(json)?.groupValues?.get(1)
         val disable = Regex("\"disable_environment\"\\s*:\\s*\\{\\s*\"([A-Z0-9_]+)\"\\s*:\\s*\"([^\"]*)\"")
             .find(json)

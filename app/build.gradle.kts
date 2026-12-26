@@ -432,6 +432,27 @@ android {
     // }
 }
 
+// Mali/Venus bionic libraries: every file is rebuilt from source at the revisions pinned in
+// tools/venus/pins.env before a release is assembled or bundled, so a release never carries stale
+// binaries. Needs the NDK, meson/ninja (python3 with mako/pyyaml/packaging), patchelf and
+// git/curl on PATH; see tools/venus/README.md. Debug builds keep the committed copies.
+val refreshMaliVenusLibraries = tasks.register<Exec>("refreshMaliVenusLibraries") {
+    group = "build"
+    description = "Rebuild the Mali/Venus bionic libraries from source and stage them in app/src/main"
+    workingDir = rootProject.projectDir
+    commandLine("bash", "tools/venus/ci-build.sh", "--stage")
+    environment(
+        "ANDROID_NDK_HOME",
+        providers.environmentVariable("ANDROID_NDK_HOME").orElse(
+            providers.provider { android.sdkDirectory.resolve("ndk/${android.ndkVersion}").absolutePath },
+        ),
+    )
+    outputs.upToDateWhen { false }
+}
+tasks.matching { it.name.matches(Regex("(assemble|bundle).*Release")) }.configureEach {
+    dependsOn(refreshMaliVenusLibraries)
+}
+
 dependencies {
     implementation(libs.material)
 

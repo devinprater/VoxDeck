@@ -1,0 +1,16 @@
+--- a/tools/venus/layer/layer.c
++++ b/tools/venus/layer/layer.c
+@@ -152,7 +152,13 @@
+             return false;
+         if (strcmp(setting, "all") == 0)
+             return true;
++#ifdef __ANDROID__
++        /* Bionic has no glibc's program_invocation_short_name. */
++        const char *program = getprogname();
++        return !program || strcmp(program, "gamescope") != 0;
++#else
+         return strcmp(program_invocation_short_name, "gamescope") != 0;
++#endif
+     }
+     return getenv("WINEPREFIX") != NULL;
+ }

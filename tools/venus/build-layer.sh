@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
-# Builds VK_LAYER_DROIDDECK_mali_compat (tools/venus/layer) for VoxDeck's arm64-v8a bionic guest.
-# Ported from DroidDeck's tools/venus/build-layer.sh. The source files are DroidDeck's layer; the
-# build targets Android (NDK clang) because VoxDeck's modern container loads bionic libraries,
-# links with 16 KB page alignment, and the layer uses getprogname() on bionic instead of glibc's
-# program_invocation_short_name.
+# Builds VK_LAYER_DROIDDECK_mali_compat for VoxDeck's arm64-v8a bionic guest.
+# The source is DroidDeck's tools/venus/layer at the commit pinned in pins.env, with VoxDeck's
+# layer-bionic.patch (getprogname() on bionic) applied by fetch-droiddeck.sh. Builds with NDK
+# clang and 16 KB page alignment because VoxDeck's modern container loads bionic libraries.
 #
-# usage: tools/venus/build-layer.sh headers <deps-dir> | build <deps-dir> <out-dir>
+# usage: ANDROID_NDK_HOME=... tools/venus/build-layer.sh headers <deps-dir> | build <deps-dir> <out-dir>
 set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=pins.env
+source "$HERE/pins.env"
 SDK=vulkan-sdk-1.4.357.0
 BCDEC=https://raw.githubusercontent.com/iOrange/bcdec/80859ed3b7afb1c527a2a99d70c61457bea72d0c/bcdec.h
 VULKAN_SHA256=e9492f4195282288eaf7b52b9470fbe96f473f294b7a47de6685e405cf89ca2a
 SPIRV_SHA256=f606f5682fa2752134f111e1d408929977838ec2d27f2541affc52830572e7f6
 BCDEC_SHA256=ce837dd014c91872be327c1577c1ea3cb22a6a1d7c3168ce449ac45045847192
-LAYER=$(cd "$(dirname "$0")/layer" && pwd)
 LIBRARY=usr/local/lib/droiddeck-mali/libVkLayer_droiddeck_mali_compat.so
 MANIFEST=usr/local/share/vulkan/implicit_layer.d/VkLayer_droiddeck_mali_compat.json
 
@@ -89,6 +90,11 @@ headers() (
 
 build() {
     local deps=$1 out=$2
+    if [ -z "${DROIDDECK_SRC:-}" ]; then
+        DROIDDECK_SRC=${WORK:-$HERE/../../build/venus-vtest-work}/droiddeck
+        "$HERE/fetch-droiddeck.sh" "$DROIDDECK_SRC"
+    fi
+    local layer=$DROIDDECK_SRC/tools/venus/layer
     for header in vulkan/include/vulkan/vk_layer.h spirv/include/spirv/unified1/spirv.h bcdec/bcdec.h; do
         if [ ! -s "$deps/$header" ]; then
             echo "Missing Mali compatibility layer header: $deps/$header (run headers first)" >&2
@@ -100,13 +106,14 @@ build() {
         exit 1
     fi
     verify_headers "$deps"
+    test -s "$layer/layer.c" || { echo "DroidDeck layer source not found at $layer" >&2; exit 1; }
     mkdir -p "$out/$(dirname "$LIBRARY")" "$out/$(dirname "$MANIFEST")"
     "$CC" -shared -fPIC -O2 -Wall -Wextra -Wno-unused-parameter -fvisibility=hidden -pthread \
         -Wl,-z,max-page-size=16384 \
         -I"$deps/vulkan/include" -I"$deps/spirv/include" -I"$deps/bcdec" \
-        -o "$out/$LIBRARY" "$LAYER"/*.c
+        -o "$out/$LIBRARY" "$layer"/*.c
     "$STRIP" --strip-unneeded "$out/$LIBRARY"
-    install -m644 "$LAYER/VkLayer_droiddeck_mali_compat.json" "$out/$MANIFEST"
+    install -m644 "$layer/VkLayer_droiddeck_mali_compat.json" "$out/$MANIFEST"
 }
 
 case "${1:-}" in

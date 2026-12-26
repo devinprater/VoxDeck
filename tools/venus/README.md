@@ -6,23 +6,50 @@ routes Vulkan through Mesa's Venus ICD, over a unix socket to virglrenderer's vt
 Android side, which replays the calls on the phone's own Mali driver. Every other GPU keeps
 VoxDeck's normal wrapper path; see "Where it is wired" below.
 
-## What is in this branch
+## Libraries: all built from source, pinned
 
-| Part | Source | Notes |
+Nothing in `app/src/main/assets/venus` or the four Mali `jniLibs` is taken prebuilt. Every
+library is compiled here from the revisions in `tools/venus/pins.env`:
+
+| File | Built from | Recipe |
 | --- | --- | --- |
-| `assets/venus/libvulkan_virtio.so` | **Built here** (`tools/venus/build-icd.sh`) | Mesa 26.2.5 + DroidDeck's `mesa-venus-vtest.patch`, arm64 bionic, exports `vk_icd*` + `HMI`. DroidDeck's own ICD is glibc and cannot load in VoxDeck's bionic guest. |
-| `assets/venus/linuxfs/usr/local/lib/droiddeck-mali/libVkLayer_droiddeck_mali_compat.so` | **Built here** (`tools/venus/build-layer.sh`) | DroidDeck's layer source (`tools/venus/layer`: BCn decode, dual-source blend, clip/cull distance, multi-viewport, fill mode, robustness2, SPIR-V 1.3, etc.), built with NDK clang for bionic. Only `getprogname()` replaces glibc's `program_invocation_short_name`. |
-| `assets/venus/linuxfs/usr/local/share/vulkan/implicit_layer.d/VkLayer_droiddeck_mali_compat.json` | DroidDeck | VoxDeck writes the manifest with the layer's absolute imagefs path at session start. |
-| `jniLibs/arm64-v8a/libvirgl_test_server.so`, `libvirgl_render_server.so`, `libepoxy.so` | **DroidDeck prebuilt** | Bionic virglrenderer 1.3.0 vtest server from `Droid-Deck/DroidDeck-Components` release `venus-dualsrc-463ba9ef` (`venus.tzst`, SHA-256 verified, see `release.env`). |
-| `jniLibs/arm64-v8a/libvenus_virglrenderer.so` | **DroidDeck prebuilt**, renamed | The same release's `libvirglrenderer.so`, SONAME and the test server's `NEEDED` changed to `libvenus_virglrenderer.so` with `patchelf`. VoxDeck already ships its own `libvirglrenderer.so` for `VirGLRendererComponent`; the normal path is untouched. |
+| `assets/venus/libvulkan_virtio.so` | Mesa `MESA_VERSION` + DroidDeck's `tools/venus/mesa-venus-vtest.patch` at `DROIDDECK_COMMIT`; X11 headers from zchwen `HELPERS_COMMIT` | `build-icd.sh` (NDK, `-Dplatforms=android,x11`, `vk_icd*` exports added, XCB linked against empty SONAME stubs) |
+| `assets/venus/linuxfs/usr/local/lib/droiddeck-mali/libVkLayer_droiddeck_mali_compat.so` and its `.json` manifest | DroidDeck `tools/venus/layer` at `DROIDDECK_COMMIT`, plus `layer-bionic.patch` (`getprogname()`) | `build-layer.sh` (NDK clang, 16 KB alignment) |
+| `jniLibs/arm64-v8a/libvirgl_test_server.so`, `libvirgl_render_server.so`, `libvenus_virglrenderer.so` | virglrenderer `VIRGLRENDERER_VERSION` at its tag + DroidDeck's three `virglrenderer-*.patch` at `DROIDDECK_COMMIT` | `build-vtest.sh` (NDK, `-Dvenus=true`, vtest server) |
+| `jniLibs/arm64-v8a/libepoxy.so` | libepoxy `LIBEPOXY_VERSION` | `build-vtest.sh` (NDK, meson) |
 
-`build-icd.sh` needs `ANDROID_NDK_HOME` (VoxDeck pins NDK 27.3.13750724), `meson`/`ninja` and a
-python3 with `mako` first on `PATH`, and `IMAGE_LIBS` pointing at an extracted VoxDeck
-`imagefs/usr/lib` (from the `imagefs_bionic` component) for the bionic XCB libraries to link
-against. `build-icd.sh` fetches the build-time X11/XCB headers from
-`zchwen-stack/Virtio-Venus-for-Android` at pinned commit `e2b7b16b1f36` (MIT-style licenses).
-`ci-build.sh` repeats the whole build (DroidDeck release download, ICD, layer, assembly into
-`app/src/main` layout) and packs `venus.tzst`.
+The virglrenderer library is renamed to `libvenus_virglrenderer.so` (SONAME and the test
+server's `NEEDED` changed with `patchelf`) so VoxDeck's own `libvirglrenderer.so` for
+`VirGLRendererComponent` stays untouched.
+
+`tools/venus/pins.env` also keeps `DROIDDECK_COMPONENTS_TAG`/`DROIDDECK_COMPONENTS_SHA256` for
+reference only: that is the `Droid-Deck/DroidDeck-Components` release (`venus.tzst`) that held
+these bionic vtest files before VoxDeck built them from source. No VoxDeck build step uses it.
+
+### Rebuilding and updating
+
+`ci-build.sh` fetches DroidDeck at `DROIDDECK_COMMIT` (`fetch-droiddeck.sh`, applying
+`layer-bionic.patch`), the upstream sources, then builds and stages everything. It needs
+`ANDROID_NDK_HOME` (VoxDeck pins NDK 27.3.13750724), `meson`/`ninja` and a python3 with
+`mako`/`pyyaml`/`packaging` first on `PATH`, `patchelf` (`pip install patchelf`), `git`, `curl`,
+`tar` and `patch`.
+
+* Manual: set the pins in `tools/venus/pins.env`, run
+  `tools/venus/ci-build.sh --stage`, commit the pin and the rebuilt files together.
+* Release builds: the Gradle task `refreshMaliVenusLibraries` runs `ci-build.sh --stage` and every
+  `assemble*Release` / `bundle*Release` task depends on it (`app/build.gradle.kts`), so a release
+  never ships libraries that differ from `pins.env`. Debug builds reuse the committed files.
+* Drift report: `tools/venus/check-updates.sh` compares the pins with upstream (DroidDeck
+  `tools/venus` and `tools/gamescope` changes since `DROIDDECK_COMMIT`, DroidDeck-Components'
+  newest `venus.tzst` release, Mesa, virglrenderer, libepoxy and Vulkan-Headers tags). The
+  `Mali Venus pins` workflow runs it on PRs that touch `tools/venus` and weekly, and writes the
+  report to the job summary. It exits non-zero when DroidDeck changed under `tools/venus` or
+  `tools/gamescope`.
+
+To take a newer DroidDeck or upstream version: bump the matching value in `pins.env` (and copy
+any new DroidDeck patch names into `ci-build.sh`/`build-vtest.sh`/`build-icd.sh` if DroidDeck adds
+files), run `tools/venus/ci-build.sh --stage`, run the Mali unit tests and a build, then commit
+the pin and the rebuilt libraries together.
 
 ## Where it is wired
 
