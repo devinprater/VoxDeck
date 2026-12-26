@@ -36,6 +36,7 @@ object VoxDeckSpeechBridgeInjector {
         imageFs: ImageFs,
         envVars: EnvVars,
         isWin64: Boolean,
+        screenReaderSpoof: String = "NVDA",
     ) {
         VoxDeckSpeechRouter.init(context)
         val port = VoxDeckSpeechBridgeServer.start()
@@ -52,14 +53,14 @@ object VoxDeckSpeechBridgeInjector {
 
         if (isWin64) {
             copyAssetToFile(context, "$SPEECH_ASSET_ROOT/x64/nvdaControllerClient64.dll", File(system32, "nvdaControllerClient64.dll"))
-            copyAssetToFile(context, "$SPEECH_ASSET_ROOT/x64/Tolk.dll", File(system32, "Tolk.dll"))
+            copyTolkAsset(context, "$SPEECH_ASSET_ROOT/x64/Tolk.dll", File(system32, "Tolk.dll"), screenReaderSpoof)
             copyAssetToFile(context, "$SPEECH_ASSET_ROOT/x64/sapi.dll", File(system32, "sapi.dll"))
             copyAssetToFile(context, "$SPEECH_ASSET_ROOT/x86/nvdaControllerClient32.dll", File(syswow64, "nvdaControllerClient32.dll"))
-            copyAssetToFile(context, "$SPEECH_ASSET_ROOT/x86/Tolk.dll", File(syswow64, "Tolk.dll"))
+            copyTolkAsset(context, "$SPEECH_ASSET_ROOT/x86/Tolk.dll", File(syswow64, "Tolk.dll"), screenReaderSpoof)
             copyAssetToFile(context, "$SPEECH_ASSET_ROOT/x86/sapi.dll", File(syswow64, "sapi.dll"))
         } else {
             copyAssetToFile(context, "$SPEECH_ASSET_ROOT/x86/nvdaControllerClient32.dll", File(system32, "nvdaControllerClient32.dll"))
-            copyAssetToFile(context, "$SPEECH_ASSET_ROOT/x86/Tolk.dll", File(system32, "Tolk.dll"))
+            copyTolkAsset(context, "$SPEECH_ASSET_ROOT/x86/Tolk.dll", File(system32, "Tolk.dll"), screenReaderSpoof)
             copyAssetToFile(context, "$SPEECH_ASSET_ROOT/x86/sapi.dll", File(system32, "sapi.dll"))
         }
 
@@ -128,6 +129,27 @@ object VoxDeckSpeechBridgeInjector {
         } catch (e: Exception) {
             Timber.w(e, "[VoxDeckBridge] Failed to register VoxDeckWineAccess/SAPI in system.reg")
         }
+    }
+
+    private fun copyTolkAsset(context: Context, assetPath: String, destination: File, screenReaderSpoof: String) {
+        try {
+            destination.parentFile?.mkdirs()
+            val bytes = context.assets.open(assetPath).use { it.readBytes() }
+            destination.writeBytes(applyTolkSpoof(bytes, screenReaderSpoof))
+        } catch (e: Exception) {
+            Timber.w(e, "[VoxDeckBridge] Failed to stage %s -> %s", assetPath, destination.absolutePath)
+        }
+    }
+
+    internal fun applyTolkSpoof(bytes: ByteArray, screenReaderSpoof: String): ByteArray {
+        if (!screenReaderSpoof.equals("SAPI", ignoreCase = true)) return bytes
+        val from = "NVDA".toByteArray(Charsets.UTF_16LE)
+        val to = "SAPI".toByteArray(Charsets.UTF_16LE)
+        val offset = bytes.indices.firstOrNull { i ->
+            i + from.size <= bytes.size && from.indices.all { j -> bytes[i + j] == from[j] }
+        }
+        if (offset != null) for (j in to.indices) bytes[offset + j] = to[j]
+        return bytes
     }
 
     private fun copyAssetToFile(context: Context, assetPath: String, destination: File) {

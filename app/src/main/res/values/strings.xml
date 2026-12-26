@@ -1211,6 +1211,8 @@
     <string name="drive_letter">Drive letter</string>
     <string name="no_available_drive_letters">No available drive letters</string>
     <string name="startup_selection">Startup Selection</string>
+    <string name="screen_reader_spoof">Report to games as</string>
+    <string name="screen_reader_spoof_description">Changes the screen reader name that games detect. Some games act differently for each name. For example, Hearthstone Access sends its speech interrupt only when it detects SAPI.</string>
     <string name="suspend_behavior">Suspend Behavior</string>
     <string name="suspend_behavior_auto">Suspend and auto-resume</string>
     <string name="suspend_behavior_never">Never suspend</string>
