@@ -2,6 +2,8 @@ package com.winlator.xserver;
 
 import android.util.SparseArray;
 
+import app.gamenative.mali.VenusTrace;
+
 import com.winlator.xconnector.XInputStream;
 import com.winlator.xserver.errors.BadIdChoice;
 import com.winlator.xserver.errors.BadMatch;
@@ -99,6 +101,16 @@ public class WindowManager extends XResourceManager {
                 parent.sendEvent(Event.SUBSTRUCTURE_NOTIFY, new MapNotify(parent, window));
                 window.sendEvent(Event.EXPOSURE, new Expose(window));
                 triggerOnMapWindow(window);
+                if (VenusTrace.isEnabled()) {
+                    Drawable d = window.getContent();
+                    VenusTrace.log(String.format(java.util.Locale.US,
+                            "MapWindow win=0x%x parent=0x%x size=%dx%d pos=%d,%d io=%b content=0x%x depth=%d tex=%s mapped=%b",
+                            window.id, parent.id, window.getWidth(), window.getHeight(),
+                            window.getX(), window.getY(), window.isInputOutput(),
+                            d != null ? d.id : 0, d != null ? d.visual.depth : 0,
+                            d != null && d.getTexture() != null ? d.getTexture().getClass().getSimpleName() : "null",
+                            window.attributes.isMapped()));
+                }
             }
             else parent.sendEvent(Event.SUBSTRUCTURE_REDIRECT, new MapRequest(parent, window));
         }
@@ -112,6 +124,10 @@ public class WindowManager extends XResourceManager {
             parent.sendEvent(Event.SUBSTRUCTURE_NOTIFY, new UnmapNotify(parent, window));
             if (window == focusedWindow) revertFocus();
             triggerOnUnmapWindow(window);
+            if (VenusTrace.isEnabled()) {
+                VenusTrace.log(String.format(java.util.Locale.US,
+                        "UnmapWindow win=0x%x mapped=%b", window.id, window.attributes.isMapped()));
+            }
         }
     }
 
@@ -186,6 +202,14 @@ public class WindowManager extends XResourceManager {
         windows.put(id, window);
         parent.addChild(window);
         triggerOnCreateResourceListener(window);
+        if (VenusTrace.isEnabled()) {
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "CreateWindow win=0x%x client=0x%x parent=0x%x size=%dx%d pos=%d,%d class=%s io=%b content=0x%x depth=%d mapped=%b",
+                    window.id, client != null && client.resourceIDBase != null ? client.resourceIDBase : 0,
+                    parent.id, width, height, x, y, windowClass, window.isInputOutput(),
+                    drawable != null ? drawable.id : 0,
+                    drawable != null ? drawable.visual.depth : depth, window.attributes.isMapped()));
+        }
         return window;
     }
 
@@ -197,6 +221,13 @@ public class WindowManager extends XResourceManager {
         width = window.getWidth();
         height = window.getHeight();
         if (x == oldX && y == oldY && width == oldWidth && height == oldHeight) return;
+
+        if (VenusTrace.isEnabled()) {
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "SetGeometry win=0x%x from=%dx%d@%d,%d to=%dx%d@%d,%d mapped=%b",
+                    window.id, oldWidth, oldHeight, oldX, oldY, width, height, x, y,
+                    window.attributes.isMapped()));
+        }
 
         Window parent = window.getParent();
         Window previousSibling = window.previousSibling();
@@ -326,6 +357,12 @@ public class WindowManager extends XResourceManager {
         triggerOnUpdateWindowGeometry(window, false);
         notifyChildGeometryUpdate(window);
         triggerOnChangeWindowZOrder(window);
+        if (VenusTrace.isEnabled()) {
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "ReparentWindow win=0x%x oldParent=0x%x newParent=0x%x pos=%d,%d size=%dx%d mapped=%b",
+                    window.id, oldParent != null ? oldParent.id : 0, newParent.id, x, y,
+                    window.getWidth(), window.getHeight(), window.attributes.isMapped()));
+        }
     }
 
     public Window findPointWindow(short rootX, short rootY) {

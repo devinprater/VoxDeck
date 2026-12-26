@@ -2,6 +2,7 @@ package com.winlator.xserver.extensions;
 
 import static com.winlator.xserver.XClientRequestHandler.RESPONSE_CODE_SUCCESS;
 
+import app.gamenative.mali.VenusTrace;
 import com.winlator.xconnector.XInputStream;
 import com.winlator.xconnector.XOutputStream;
 import com.winlator.xconnector.XStreamLock;
@@ -60,6 +61,10 @@ public class MITSHMExtension implements Extension {
     public byte getFirstErrorId() { return firstErrorId; }
 
     private static void queryVersion(XClient client, XInputStream inputStream, XOutputStream outputStream) throws IOException, XRequestError {
+        if (VenusTrace.isEnabled()) {
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "MITSHM QueryVersion client=0x%x", client.resourceIDBase));
+        }
         try (XStreamLock lock = outputStream.lock()) {
             outputStream.writeByte(RESPONSE_CODE_SUCCESS);
             outputStream.writeByte((byte)0);
@@ -109,6 +114,13 @@ public class MITSHMExtension implements Extension {
         ByteBuffer data = client.xServer.getSHMSegmentManager().getData(shmseg);
         if (data == null) throw new BadSHMSegment(shmseg);
 
+        if (VenusTrace.shouldLog("mitshm:" + drawableId, 3, 300)) {
+            VenusTrace.log(String.format(java.util.Locale.US,
+                    "MITSHM PutImage drawable=0x%x client=0x%x size=%dx%d dst=%d,%d src=%dx%d depth=%d",
+                    drawableId, client.resourceIDBase, drawable.width, drawable.height,
+                    dstX, dstY, srcWidth, srcHeight, depth));
+        }
+
         if (graphicsContext.getFunction() != GraphicsContext.Function.COPY) {
             throw new UnsupportedOperationException("GC Function other than COPY is not supported.");
         }
@@ -152,6 +164,10 @@ public class MITSHMExtension implements Extension {
                 }
                 break;
             default:
+                if (VenusTrace.isEnabled()) {
+                    VenusTrace.log(String.format(java.util.Locale.US,
+                            "MITSHM unsupported opcode=%d client=0x%x", opcode, client.resourceIDBase));
+                }
                 throw new BadImplementation();
         }
     }

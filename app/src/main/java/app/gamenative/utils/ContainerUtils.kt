@@ -12,6 +12,7 @@ import app.gamenative.enums.Marker
 import app.gamenative.html5.Html5OptInService
 import app.gamenative.html5.savesync.Html5SaveSyncService
 import app.gamenative.inputcontrols.ControlProfileService
+import app.gamenative.mali.MaliVenus
 import app.gamenative.runtime.WebViewContainer
 import app.gamenative.service.DownloadService
 import app.gamenative.service.SteamService
@@ -433,6 +434,7 @@ object ContainerUtils {
             strictShaderMath = strictShaderMath,
             useDRI3 = container.isUseDRI3(),
             hdrEnabled = container.isHdrEnabled(),
+            maliVenus = container.getExtra(MaliVenus.EXTRA, "1") != "0",
             gamescopeOutputResolution = container.getExtra(
                 GamescopeSettings.EXTRA_OUTPUT_RESOLUTION,
                 GamescopeSettings.OUTPUT_RESOLUTION_DEFAULT,
@@ -864,6 +866,7 @@ object ContainerUtils {
         container.putExtra("sharpnessEffect", containerData.sharpnessEffect)
         container.putExtra(GamescopeSettings.EXTRA_OUTPUT_RESOLUTION, containerData.gamescopeOutputResolution)
         container.putExtra(GamescopeSettings.EXTRA_GUEST_GL, containerData.gamescopeGuestGl)
+        container.putExtra(MaliVenus.EXTRA, if (containerData.maliVenus) "1" else "0")
         container.putExtra("sharpnessLevel", containerData.sharpnessLevel.toString())
         container.putExtra("sharpnessDenoise", containerData.sharpnessDenoise.toString())
         container.putExtra("vibrationIntensity", containerData.vibrationIntensity.coerceIn(0, 100).toString())

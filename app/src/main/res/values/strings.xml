@@ -1010,6 +1010,8 @@
     <string name="max_device_memory">Max Device Memory</string>
     <string name="frame_synchronization">Frame Synchronization</string>
     <string name="use_adrenotools_turnip">Use Adrenotools Turnip</string>
+    <string name="mali_venus">Mali Venus (Vulkan)</string>
+    <string name="mali_venus_description">Use Mesa Venus for Vulkan on Mali GPUs (the wrapper ICD is bypassed). Applies at the next container launch.</string>
     <string name="vulkan_version">Vulkan Version</string>
     <string name="image_cache_size">Image Cache Size</string>
     <string name="dx_wrapper">DX Wrapper</string>

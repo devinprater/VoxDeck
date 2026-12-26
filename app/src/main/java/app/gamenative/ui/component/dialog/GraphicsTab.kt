@@ -12,12 +12,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.gamenative.PluviaApp
 import app.gamenative.R
+import app.gamenative.accessibility.speech.VoxDeckSpeechRouter
 import app.gamenative.display.GamescopeSettings
+import app.gamenative.mali.MaliVenus
 import app.gamenative.ui.component.ThemedSlider
 import app.gamenative.ui.component.settings.SettingsListDropdown
 import app.gamenative.ui.component.settings.SettingsListDropdownSearchable
@@ -46,6 +49,7 @@ fun GraphicsTabContent(
     isHtml5: Boolean = false,
 ) {
     val config = state.config.value
+    val context = LocalContext.current
     val isX11Display = Container.isX11Display(config.containerVariant, config.displayServer)
     SettingsGroup() {
         CompositionLocalProvider(
@@ -119,6 +123,25 @@ fun GraphicsTabContent(
                         val cfg = KeyValueSet(config.graphicsDriverConfig)
                         cfg.put("quality", if (idx == 1) "high" else "low")
                         state.config.value = config.copy(graphicsDriverConfig = cfg.toString())
+                    },
+                )
+            }
+            // Mali only: route Vulkan through Venus (bionic ICD -> vtest server). Hidden on every other GPU.
+            if (remember { MaliVenus.isMali(context) }) {
+                SettingsSwitch(
+                    colors = settingsTileColorsAlt(),
+                    title = { Text(text = stringResource(R.string.mali_venus)) },
+                    subtitle = { Text(text = stringResource(R.string.mali_venus_description)) },
+                    state = config.maliVenus,
+                    onCheckedChange = { checked ->
+                        state.config.value = config.copy(maliVenus = checked)
+                        VoxDeckSpeechRouter.announce(
+                            if (checked) {
+                                "Mali Venus graphics on for the next launch"
+                            } else {
+                                "Mali Venus graphics off for the next launch"
+                            },
+                        )
                     },
                 )
             }

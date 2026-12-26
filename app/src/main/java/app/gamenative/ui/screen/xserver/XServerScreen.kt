@@ -105,6 +105,9 @@ import app.gamenative.display.GamescopePayload
 import app.gamenative.SteamBootstrap
 import app.gamenative.data.GameSource
 import app.gamenative.data.GyroSettings
+import app.gamenative.mali.MaliVenus
+import app.gamenative.mali.VenusComponent
+import app.gamenative.mali.VenusTrace
 import app.gamenative.gamefixes.GameFixesRegistry
 import app.gamenative.gamefixes.GameInputCompatibility
 import app.gamenative.inputcontrols.ControlProfileService
@@ -2598,18 +2601,6 @@ fun XServerScreen(
                                 envVars = envVars,
                                 isWin64 = xServerState.value.wineInfo.isWin64,
                             )
-                            if (isGamescopeSession) {
-                                runBlocking {
-                                    var lastPercent = -1
-                                    GamescopePayload.ensure(context) { progress ->
-                                        val percent = (progress * 100).toInt()
-                                        if (percent != lastPercent) {
-                                            lastPercent = percent
-                                            Timber.d("Downloading gamescope payload: $percent%")
-                                        }
-                                    }
-                                }
-                            }
                             extractArm64ecInputDLLs(context, container) // REQUIRED: Uses updated xinput1_3 main.c from x86_64 build, prevents crashes with 3+ players, avoids need for input shim dlls.
                             extractx86_64InputDlls(context, container)
 
@@ -4641,6 +4632,8 @@ private fun setupXEnvironment(
     val session = guestSession.incrementAndGet()
     val isX11Display = sessionDisplay == SessionDisplay.X11
     ProcessHelper.hardKillStaleWineProcesses()
+    VenusTrace.stop()
+    PresentExtension.setKeepCpuWindowContent(false)
 
     val gameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
     val lc_all = container!!.lC_ALL
@@ -4732,6 +4725,43 @@ private fun setupXEnvironment(
     FileUtils.clear(imageFs.getTmpDir())
 
     val usrGlibc: Boolean = container.getContainerVariant().equals(Container.GLIBC, ignoreCase = true)
+    // Mali/Venus route (app/gamenative/mali): only on a Mali GPU in a bionic container. Every other
+    // GPU leaves the normal path alone. Stage the ICD and compat layer now; apply the env once all
+    // container and graphics env vars are in place, before the guest program starts.
+    val maliDecision = MaliVenus.decide(context, container, usrGlibc)
+    var maliVenusActive = maliDecision.venusActive
+    if (maliVenusActive && !VenusComponent.stage(context)) {
+        Timber.e("MaliVenus: could not stage the ICD or compat layer; using the normal path")
+        maliVenusActive = false
+    }
+    // Mali Venus X11: Mesa's Venus WSI always presents with core PutImage into the window's
+    // content drawable. Keep that content CPU-backed there; the Present/GPUImage AHB swap is for
+    // GPU presentation, and the renderer's non-scanout AHB path does not unlock/flush CPU writes.
+    PresentExtension.setKeepCpuWindowContent(maliVenusActive && sessionDisplay == SessionDisplay.X11)
+    val traceFile = logFile
+    if (maliVenusActive && traceFile != null) {
+        VenusTrace.start(
+            traceFile,
+            "session app=$appId display=$sessionDisplay driver=${xServerState.value.graphicsDriver} " +
+                "displayRenderer=${container?.displayRenderer} presentMode=${container?.rendererPresentMode} " +
+                "wsiDebug=${VenusComponent.wsiDebug(sessionDisplay == SessionDisplay.GAMESCOPE)}",
+        )
+    }
+    // The Mali gamescope payload is staged only on the active Venus route; Venus off (and
+    // non-Mali GPUs) use the standard payload, as on main.
+    val maliGamescopePayload = MaliVenus.maliGamescopePayload(maliVenusActive, sessionDisplay == SessionDisplay.GAMESCOPE)
+    if (sessionDisplay == SessionDisplay.GAMESCOPE) {
+        runBlocking {
+            var lastPercent = -1
+            GamescopePayload.ensure(context, mali = maliGamescopePayload) { progress ->
+                val percent = (progress * 100).toInt()
+                if (percent != lastPercent) {
+                    lastPercent = percent
+                    Timber.d("Staging gamescope payload: $percent%")
+                }
+            }
+        }
+    }
     val guestProgramLauncherComponent = if (usrGlibc) {
         Timber.i("Setting guestProgramLauncherComponent to GlibcProgramLauncherComponent")
         GlibcProgramLauncherComponent(
@@ -4992,6 +5022,13 @@ private fun setupXEnvironment(
         environment.addComponent(VortekRendererComponent(xServer, UnixSocketConfig.createSocket(rootPath, UnixSocketConfig.VORTEK_SERVER_PATH), options2, context))
     }
 
+    // Apply the Mali route last so it replaces the wrapper ICD extractGraphicsDriverFiles selected.
+    if (maliVenusActive) {
+        MaliVenus.applySessionEnv(envVars, context, gamescope = sessionDisplay == SessionDisplay.GAMESCOPE)
+    } else if (maliDecision.mali) {
+        MaliVenus.applyNormalEnv(envVars)
+    }
+
     guestProgramLauncherComponent.envVars = EnvVars().apply { putAll(envVars) }
 
     val gameTerminationCallback = Callback<Int> { status ->
@@ -5052,6 +5089,8 @@ private fun setupXEnvironment(
     } else {
         guestProgramLauncherComponent.setTerminationCallback(gameTerminationCallback)
     }
+
+    if (maliVenusActive) environment.addComponent(VenusComponent(context))
 
     environment.addComponent(guestProgramLauncherComponent)
 
@@ -5127,6 +5166,19 @@ private fun setupXEnvironment(
         } catch (e: Exception) {
             Timber.tag("replaceXAudioDllsFromRedistributable").w(e, "Failed to replace XAudio DLLs; continuing launch")
         }
+    }
+
+    // Spoken status so Landon can hear which graphics path and gamescope payload this session uses (Mali only).
+    MaliVenus.statusText(
+        maliDecision.mali,
+        maliVenusActive,
+        maliDecision.available,
+        maliDecision.toggleOn,
+        probeFailure = maliDecision.probeFailure,
+        maliGamescope = maliGamescopePayload,
+    )?.let { status ->
+        Timber.i("MaliVenus: %s", status)
+        app.gamenative.accessibility.speech.VoxDeckSpeechRouter.announce(status)
     }
 
     xServer.winHandler.start()

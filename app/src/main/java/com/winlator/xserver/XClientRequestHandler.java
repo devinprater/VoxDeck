@@ -2,6 +2,8 @@ package com.winlator.xserver;
 
 import android.util.Log;
 
+import app.gamenative.mali.VenusTrace;
+
 import com.winlator.xconnector.Client;
 import com.winlator.xconnector.RequestHandler;
 import com.winlator.xconnector.XInputStream;
@@ -451,16 +453,33 @@ public class XClientRequestHandler implements RequestHandler {
                         Extension extension = client.xServer.extensions.get(opcode);
                         if (extension != null)
                             extension.handleRequest(client, inputStream, outputStream);
-                        else
+                        else {
                             Timber.w("handleNormalRequest: unhandled opcode=%d, requestData=%d, requestLength=%d", opcode, requestData, requestLength);
-
+                            if (VenusTrace.isEnabled()) {
+                                VenusTrace.log(String.format(java.util.Locale.US,
+                                        "UnhandledRequest client=0x%x opcode=%d data=%d len=%d",
+                                        client.resourceIDBase, opcode, requestData, requestLength));
+                            }
+                        }
                     }
-                    else Timber.w("handleNormalRequest: unsupported opcode " + opcode);
+                    else {
+                        Timber.w("handleNormalRequest: unsupported opcode " + opcode);
+                        if (VenusTrace.isEnabled()) {
+                            VenusTrace.log(String.format(java.util.Locale.US,
+                                    "UnsupportedRequest client=0x%x opcode=%d data=%d len=%d",
+                                    client.resourceIDBase, opcode, requestData, requestLength));
+                        }
+                    }
                     break;
             }
         }
         catch (XRequestError e) {
             client.skipRequest();
+            if (VenusTrace.isEnabled()) {
+                VenusTrace.log(String.format(java.util.Locale.US,
+                        "XRequestError client=0x%x opcode=%d data=%d error=%s",
+                        client.resourceIDBase, opcode, requestData, e.toString()));
+            }
             Timber.e("handleNormalRequest: XRequestError for opcode=%d: %s", opcode, e);
             e.sendError(client, opcode);
         }

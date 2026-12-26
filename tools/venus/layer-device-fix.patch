@@ -1,0 +1,68 @@
+--- a/tools/venus/layer/layer.c
++++ b/tools/venus/layer/layer.c
+@@ -594,11 +594,14 @@
+     VkPhysicalDeviceFeatures features;
+     VkPhysicalDeviceFeatures2 *features2 = NULL;
+     VkPhysicalDeviceRobustness2FeaturesEXT *robust = NULL;
++    VkPhysicalDeviceTransformFeedbackFeaturesEXT *feedback = NULL;
+     for (VkBaseOutStructure *s = (VkBaseOutStructure *)info->pNext; s; s = s->pNext) {
+         if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2)
+             features2 = (VkPhysicalDeviceFeatures2 *)s;
+         else if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_EXT)
+             robust = (VkPhysicalDeviceRobustness2FeaturesEXT *)s;
++        else if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TRANSFORM_FEEDBACK_FEATURES_EXT)
++            feedback = (VkPhysicalDeviceTransformFeedbackFeaturesEXT *)s;
+     }
+     VkPhysicalDeviceFeatures *enabled = NULL;
+     VkPhysicalDeviceFeatures saved_features = {0};
+@@ -620,6 +623,26 @@
+             enabled->robustBufferAccess = VK_TRUE;
+     }
+ 
++    /* DXVK 1.10.3 asks for geometryStreams with transform feedback without checking that the
++     * driver has it (it only checks transformFeedback) and never uses geometry streams itself.
++     * Mali has transform feedback but one stream (geometryStreams false), so the driver rejects
++     * the whole device. Clear the request for the call down and put it back afterwards. */
++    VkBool32 saved_geometry_streams = VK_FALSE;
++    if (feedback && feedback->geometryStreams && inst->GetPhysicalDeviceFeatures2) {
++        VkPhysicalDeviceTransformFeedbackFeaturesEXT supported_feedback = {
++            .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TRANSFORM_FEEDBACK_FEATURES_EXT,
++        };
++        VkPhysicalDeviceFeatures2 supported_features = {
++            .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
++            .pNext = &supported_feedback,
++        };
++        inst->GetPhysicalDeviceFeatures2(physical_device, &supported_features);
++        if (!supported_feedback.geometryStreams) {
++            saved_geometry_streams = feedback->geometryStreams;
++            feedback->geometryStreams = VK_FALSE;
++        }
++    }
++
+     /* The extensions the layer stands in for leave the list, and their structures the chain. */
+     const char **names = NULL;
+     if (gaps & (GAP_DEPTH_CLIP | GAP_NULL_DESCRIPTOR)) {
+@@ -653,8 +676,22 @@
+         features2->features = saved_features;
+     if (robust)
+         robust->robustBufferAccess2 = saved_robust;
+-    if (result != VK_SUCCESS)
++    if (saved_geometry_streams)
++        feedback->geometryStreams = saved_geometry_streams;
++    if (result != VK_SUCCESS || tracing()) {
++        char chain[256] = "";
++        size_t used = 0;
++        for (VkBaseOutStructure *s = (VkBaseOutStructure *)info->pNext; s && used + 16 < sizeof(chain); s = s->pNext)
++            used += (size_t)snprintf(chain + used, sizeof(chain) - used, " %d", (int)s->sType);
++        layer_log("%s: %d (gaps 0x%x, %u extension(s), geometryStreams %s, chain:%s)",
++                  result == VK_SUCCESS ? "trace: vkCreateDevice" : "vkCreateDevice failed", (int)result, gaps,
++                  info->enabledExtensionCount, saved_geometry_streams ? "dropped" : "kept", chain);
++    }
++    if (result != VK_SUCCESS) {
++        for (uint32_t i = 0; i < info->enabledExtensionCount; i++)
++            layer_log("vkCreateDevice failed: extension %s", info->ppEnabledExtensionNames[i]);
+         return result;
++    }
+ 
+     struct device *dev = calloc(1, sizeof(*dev));
+     dev->key = dispatch_key(*device);

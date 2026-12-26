@@ -14,6 +14,7 @@ import app.gamenative.db.dao.AppInfoDao
 import app.gamenative.db.dao.EpicGameDao
 import app.gamenative.db.dao.GOGGameDao
 import app.gamenative.events.AndroidEvent
+import app.gamenative.mali.MaliVenus
 import app.gamenative.utils.LaunchSkip
 import app.gamenative.utils.Net
 import com.posthog.PostHog
@@ -215,6 +216,11 @@ object FossilizeManager {
     @JvmStatic
     fun applyLaunchEnv(context: Context, container: Container?, envVars: EnvVars): Boolean {
         envVars.remove("FOSSILIZE")
+        if (envVars.get("VN_DEBUG") == "vtest") {
+            // The Mali Venus route uses Mesa's own shader cache; the capture layer is for the wrapper ICD.
+            envVars.put("DISABLE_FOSSILIZE", "1")
+            return false
+        }
         if (container == null) return false
         if (!recordsSessions(container) || !ensureRuntimeInstalled(context, container)) {
             disableLayer(container)
@@ -279,6 +285,10 @@ object FossilizeManager {
         val shouldStop = { isCancelled() || skipped.get() }
         try {
             if (!isEnabled(container)) return
+            if (MaliVenus.decide(context, container, usrGlibc = false).venusActive) {
+                Timber.tag(TAG).i("Mali Venus route: skipping shader cache replay")
+                return
+            }
             val replayBin = File(context.applicationInfo.nativeLibraryDir, REPLAY_BIN)
             if (!replayBin.isFile) {
                 Timber.tag(TAG).i("%s not bundled; skipping shader replay", REPLAY_BIN)
