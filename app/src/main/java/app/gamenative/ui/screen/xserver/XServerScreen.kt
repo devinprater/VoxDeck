@@ -2597,6 +2597,7 @@ fun XServerScreen(
                                 imageFs = imageFs,
                                 envVars = envVars,
                                 isWin64 = xServerState.value.wineInfo.isWin64,
+                                screenReaderSpoof = container.getExtra("screenReaderSpoof", "NVDA"),
                             )
                             if (isGamescopeSession) {
                                 runBlocking {

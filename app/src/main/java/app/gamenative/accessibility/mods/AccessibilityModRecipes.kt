@@ -11,6 +11,7 @@ enum class ModLoaderType(val label: String) {
     SMAPI("SMAPI"),
     MODTHESPIRE("ModTheSpire"),
     LOVELY("Lovely Injector"),
+    PATCH("Community patch"),
     ;
 
     companion object {
@@ -37,6 +38,9 @@ data class AccessibilityModRecipe(
     val modAssetPattern: String,
     val wineDllOverrides: String,
     val notes: String,
+    /** For [ModLoaderType.PATCH] recipes: the zip that copies over the game folder, and its folder inside the zip. */
+    val directUrl: String = "",
+    val patchFolder: String = "patch",
 )
 
 object AccessibilityModRecipes {
@@ -89,10 +93,12 @@ object AccessibilityModRecipes {
                     modAssetPattern = obj.optString("modAssetPattern", "*.zip"),
                     wineDllOverrides = obj.optString("wineDllOverrides", ""),
                     notes = obj.optString("notes", ""),
+                    directUrl = obj.optString("directUrl", "").trim(),
+                    patchFolder = obj.optString("patchFolder", "patch").ifBlank { "patch" },
                 ),
             )
         }
-        return list.filter { it.id.isNotBlank() && it.modRepo.isNotBlank() }
+        return list.filter { it.id.isNotBlank() && (it.modRepo.isNotBlank() || it.directUrl.isNotBlank()) }
     }
 
     /**

@@ -290,6 +290,10 @@ object VoxDeckSpeechBridgeServer {
                 val interrupt = json.optBoolean("interrupt", false)
                 if (text.isNotBlank()) {
                     dispatchSpeak(text, interrupt)
+                } else if (interrupt) {
+                    // Tolk's silence call is Output("", true) (Hearthstone Access uses it on every key
+                    // press). A blank interrupting speak must stop the current utterance.
+                    onCancel()
                 }
                 return true
             }
@@ -299,6 +303,8 @@ object VoxDeckSpeechBridgeServer {
                 val interrupt = json.optBoolean("interrupt", false)
                 if (plain.isNotBlank()) {
                     dispatchSpeak(plain, interrupt)
+                } else if (interrupt) {
+                    onCancel()
                 }
                 return true
             }

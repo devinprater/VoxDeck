@@ -2,6 +2,7 @@ package app.gamenative.accessibility.mods
 
 import android.content.Context
 import app.gamenative.accessibility.agm.AudiogameInstaller
+import app.gamenative.accessibility.hearthstone.HearthstoneAccess
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
 import app.gamenative.service.SteamService
@@ -35,6 +36,8 @@ data class InstalledModRecord(
     val versionTag: String,
     val installedAtMs: Long,
     val relativePaths: List<String>,
+    /** Files that existed before a patch overwrote them; their originals sit in the backup folder. */
+    val backupPaths: List<String> = emptyList(),
 )
 
 /**
@@ -92,7 +95,17 @@ object AccessibilityModInstaller {
     suspend fun checkLatestRelease(recipe: AccessibilityModRecipe): Result<GitHubReleaseAsset> =
         withContext(Dispatchers.IO) {
             runCatching {
-                fetchLatestAsset(recipe.modRepo, recipe.modAssetPattern)
+                if (recipe.loader == ModLoaderType.PATCH) {
+                    val release = runCatching { HearthstoneAccess.fetchStable() }.getOrNull()
+                    GitHubReleaseAsset(
+                        tagName = release?.let { "${it.version}-${it.accessibilityVersion}" } ?: "latest",
+                        assetName = "pre_patch.zip",
+                        downloadUrl = recipe.directUrl.ifBlank { HearthstoneAccess.PATCH_URL },
+                        sizeBytes = 0L,
+                    )
+                } else {
+                    fetchLatestAsset(recipe.modRepo, recipe.modAssetPattern)
+                }
             }
         }
 
@@ -118,6 +131,15 @@ object AccessibilityModInstaller {
         val trackedPaths = LinkedHashSet<String>()
 
         try {
+            // Community patch recipes (Hearthstone Access) copy their patch folder over the game;
+            // they have no loader and no GitHub release.
+            if (recipe.loader == ModLoaderType.PATCH || recipe.directUrl.isNotBlank()) {
+                val record = HearthstoneAccess.installRecipe(context, recipe, gameDir, onProgress)
+                saveManifestEntry(gameDir, record)
+                onProgress("Installed ${recipe.modName} ${record.versionTag} for ${recipe.gameName}")
+                return@withContext Result.success(record)
+            }
+
             // 1. Download & stage the mod loader (if specified)
             if (recipe.loaderRepo.isNotBlank()) {
                 onProgress("Checking latest ${recipe.loader.label} release")
@@ -158,6 +180,7 @@ object AccessibilityModInstaller {
                         onProgress("Installing Lovely Injector into ${recipe.gameName}")
                         trackedPaths += extractZipTracking(loaderArchive, gameDir, gameDir)
                     }
+                    ModLoaderType.PATCH -> Unit
                 }
             }
 
@@ -221,11 +244,20 @@ object AccessibilityModInstaller {
                 ?: return@withContext Result.failure(IllegalStateException("Mod is not recorded as installed."))
             val canonicalRoot = gameDir.canonicalFile.path + File.separator
             var removedCount = 0
+            if (record.backupPaths.isNotEmpty()) {
+                HearthstoneAccess.restore(gameDir, record.relativePaths, record.backupPaths)
+                removedCount = record.backupPaths.size
+            }
             for (rel in record.relativePaths) {
+                if (rel in record.backupPaths) continue
                 val target = File(gameDir, rel)
                 if (target.canonicalFile.path.startsWith(canonicalRoot) && target.isFile) {
                     if (target.delete()) removedCount++
                 }
+            }
+            if (recipeId == HearthstoneAccess.RECIPE_ID) {
+                File(gameDir, HearthstoneAccess.RECORD_FILE).delete()
+                runCatching { File(gameDir, HearthstoneAccess.DISABLED_MARKER).createNewFile() }
             }
             writeManifest(gameDir, manifest)
             Result.success("Uninstalled ${record.modName} ($removedCount files removed)")
@@ -243,6 +275,7 @@ object AccessibilityModInstaller {
             ModLoaderType.SMAPI -> File(gameDir, "Mods")
             ModLoaderType.MODTHESPIRE -> File(gameDir, "mods")
             ModLoaderType.LOVELY -> File(gameDir, "Mods/${recipe.id}")
+            ModLoaderType.PATCH -> gameDir
         }
         dir.mkdirs()
         return dir
@@ -404,19 +437,27 @@ object AccessibilityModInstaller {
                         files.add(filesArr.optString(i, ""))
                     }
                 }
+                val backupArr = obj.optJSONArray("backups")
+                val backups = mutableListOf<String>()
+                if (backupArr != null) {
+                    for (i in 0 until backupArr.length()) {
+                        backups.add(backupArr.optString(i, ""))
+                    }
+                }
                 out[id] = InstalledModRecord(
                     recipeId = id,
                     modName = obj.optString("modName", id),
                     versionTag = obj.optString("versionTag", ""),
                     installedAtMs = obj.optLong("installedAtMs", 0L),
                     relativePaths = files.filter { it.isNotBlank() },
+                    backupPaths = backups.filter { it.isNotBlank() },
                 )
             }
             out
         }.getOrDefault(emptyMap())
     }
 
-    private fun saveManifestEntry(gameDir: File, record: InstalledModRecord) {
+    internal fun saveManifestEntry(gameDir: File, record: InstalledModRecord) {
         val current = readManifest(gameDir).toMutableMap()
         current[record.recipeId] = record
         writeManifest(gameDir, current)
@@ -434,6 +475,9 @@ object AccessibilityModInstaller {
                     put("versionTag", rec.versionTag)
                     put("installedAtMs", rec.installedAtMs)
                     put("files", filesArr)
+                    val backupArr = JSONArray()
+                    rec.backupPaths.forEach { backupArr.put(it) }
+                    put("backups", backupArr)
                 },
             )
         }

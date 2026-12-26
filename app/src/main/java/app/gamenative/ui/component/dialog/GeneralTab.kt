@@ -94,6 +94,8 @@ fun GeneralTabContent(
         config.suspendPolicy.equals(Container.SUSPEND_POLICY_NEVER, ignoreCase = true) -> 2
         else -> 1
     }
+    val screenReaderSpoofEntries = listOf("NVDA (Default)", "SAPI")
+    val screenReaderSpoofIndex = if (config.screenReaderSpoof.equals("SAPI", ignoreCase = true)) 1 else 0
 
     if (state.showCustomResolutionDialog.value) {
         ThemedAlertDialog(
@@ -532,6 +534,16 @@ fun GeneralTabContent(
             subtitle = { Text(text = stringResource(R.string.faster_external_loading_subtitle)) },
             state = config.fasterExternalLoading,
             onCheckedChange = { state.config.value = config.copy(fasterExternalLoading = it) },
+        )
+        SettingsListDropdown(
+            colors = settingsTileColors(),
+            title = { Text(text = stringResource(R.string.screen_reader_spoof)) },
+            subtitle = { Text(text = stringResource(R.string.screen_reader_spoof_description)) },
+            value = screenReaderSpoofIndex,
+            items = screenReaderSpoofEntries,
+            onItemSelected = { index ->
+                state.config.value = config.copy(screenReaderSpoof = if (index == 1) "SAPI" else "NVDA")
+            },
         )
         SettingsListDropdown(
             colors = settingsTileColors(),

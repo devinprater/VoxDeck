@@ -23,6 +23,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -78,6 +80,26 @@ fun AccessibilityModsTab(
     var latestVersions by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var pendingUninstall by remember { mutableStateOf<Pair<AccessibilityModRecipe, File>?>(null) }
     var helpTarget by remember { mutableStateOf<Pair<String, String?>?>(null) }
+
+    // Installs run in AccessibilityModInstallController (kept alive by its foreground service),
+    // not in this tab's coroutine scope, so leaving the tab or the app does not cancel them.
+    val installState by AccessibilityModInstallController.state.collectAsState()
+    val installRunningId = (installState as? ModInstallState.Running)?.recipeId
+    val anyOperationBusy = busyId != null || installRunningId != null
+
+    LaunchedEffect(installState) {
+        when (val current = installState) {
+            is ModInstallState.Running -> statusMessage = current.status
+            is ModInstallState.Succeeded -> {
+                refreshTick++
+                latestVersions = latestVersions + (current.recipeId to current.versionTag)
+                statusMessage = current.message
+                AccessibilityModInstallController.acknowledgeSuccess(current.recipeId)
+            }
+            is ModInstallState.Failed -> statusMessage = current.message
+            ModInstallState.Idle -> Unit
+        }
+    }
 
     fun openExternalUrl(url: String) {
         if (url.isBlank()) return
@@ -238,34 +260,14 @@ fun AccessibilityModsTab(
                             installDir = installDir,
                             installedRecord = installedRec,
                             latestTag = latestTag,
-                            isBusy = busyId == recipe.id,
-                            anyBusy = busyId != null,
+                            isBusy = busyId == recipe.id || installRunningId == recipe.id,
+                            anyBusy = anyOperationBusy,
                             onInstallMod = {
                                 val item = matchedItem ?: return@ModRecipeCard
                                 val dir = installDir ?: return@ModRecipeCard
-                                busyId = recipe.id
-                                statusMessage = "Installing ${recipe.modName} for ${recipe.gameName}..."
-                                VoxDeckSpeechRouter.announce(statusMessage)
-                                scope.launch {
-                                    val res = AccessibilityModInstaller.installRecipe(
-                                        context = context,
-                                        recipe = recipe,
-                                        libraryItem = item,
-                                        gameDir = dir,
-                                    ) { progress ->
-                                        statusMessage = progress
-                                        VoxDeckSpeechRouter.announce(progress)
-                                    }
-                                    busyId = null
-                                    res.onSuccess { rec ->
-                                        refreshTick++
-                                        latestVersions = latestVersions + (recipe.id to rec.versionTag)
-                                        statusMessage = "Installed ${rec.modName} ${rec.versionTag} for ${recipe.gameName}."
-                                        VoxDeckSpeechRouter.announce(statusMessage)
-                                    }.onFailure { err ->
-                                        statusMessage = "Mod install failed: ${err.message}"
-                                        VoxDeckSpeechRouter.announce(statusMessage)
-                                    }
+                                if (!AccessibilityModInstallController.start(context, recipe, item, dir)) {
+                                    statusMessage = "Another mod install is already running."
+                                    VoxDeckSpeechRouter.announce(statusMessage)
                                 }
                             },
                             onCheckUpdate = {
@@ -294,7 +296,11 @@ fun AccessibilityModsTab(
                                 pendingUninstall = recipe to dir
                             },
                             onOpenModRepo = {
-                                openExternalUrl("https://github.com/${recipe.modRepo}")
+                                if (recipe.loader == ModLoaderType.PATCH) {
+                                    openExternalUrl("https://hearthstoneaccess.com")
+                                } else {
+                                    openExternalUrl("https://github.com/${recipe.modRepo}")
+                                }
                             },
                             onOpenHelp = {
                                 helpTarget = recipe.gameName to recipe.id
@@ -603,6 +609,8 @@ private fun ModRecipeCard(
     onOpenModRepo: () -> Unit,
     onOpenHelp: () -> Unit,
 ) {
+    val isPatch = recipe.loader == ModLoaderType.PATCH
+    val sourceName = if (isPatch) "Hearthstone Access" else recipe.modName
     val gameStatus = when {
         installDir != null -> "Game installed"
         matchedItem != null -> "Owned (install game in My Library first)"
@@ -666,7 +674,7 @@ private fun ModRecipeCard(
                     modifier = Modifier
                         .weight(1f)
                         .semantics {
-                            contentDescription = "Check latest GitHub release for ${recipe.modName}"
+                            contentDescription = if (isPatch) "Check latest $sourceName release" else "Check latest GitHub release for ${recipe.modName}"
                         },
                 ) {
                     Text(
@@ -684,10 +692,12 @@ private fun ModRecipeCard(
                     onClick = onOpenModRepo,
                     modifier = Modifier
                         .weight(1f)
-                        .semantics { contentDescription = "Open GitHub page for ${recipe.modName}" },
+                        .semantics {
+                            contentDescription = if (isPatch) "Open the $sourceName website" else "Open GitHub page for ${recipe.modName}"
+                        },
                 ) {
                     Text(
-                        text = "GitHub Repo",
+                        text = if (isPatch) "Website" else "GitHub Repo",
                         modifier = Modifier.clearAndSetSemantics {},
                     )
                 }
