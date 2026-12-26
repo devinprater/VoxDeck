@@ -2603,7 +2603,7 @@ fun XServerScreen(
                             if (isGamescopeSession) {
                                 runBlocking {
                                     var lastPercent = -1
-                                    GamescopePayload.ensure(context) { progress ->
+                                    GamescopePayload.ensure(context, mali = MaliVenus.isMali(context)) { progress ->
                                         val percent = (progress * 100).toInt()
                                         if (percent != lastPercent) {
                                             lastPercent = percent
@@ -4739,6 +4739,8 @@ private fun setupXEnvironment(
     // container and graphics env vars are in place, before the guest program starts.
     val maliDecision = MaliVenus.decide(context, container, usrGlibc)
     var maliVenusActive = maliDecision.venusActive
+    // The Mali gamescope payload is staged for every Mali GPU (gamescope session); non-Mali GPUs keep the standard payload.
+    val maliGamescopePayload = maliDecision.mali && sessionDisplay == SessionDisplay.GAMESCOPE
     if (maliVenusActive && !VenusComponent.stage(context)) {
         Timber.e("MaliVenus: could not stage the ICD or compat layer; using the normal path")
         maliVenusActive = false
@@ -5149,8 +5151,15 @@ private fun setupXEnvironment(
         }
     }
 
-    // Spoken status so Landon can hear which graphics path this session uses (Mali only).
-    MaliVenus.statusText(maliDecision.mali, maliVenusActive, maliDecision.available, maliDecision.toggleOn)?.let { status ->
+    // Spoken status so Landon can hear which graphics path and gamescope payload this session uses (Mali only).
+    MaliVenus.statusText(
+        maliDecision.mali,
+        maliVenusActive,
+        maliDecision.available,
+        maliDecision.toggleOn,
+        probeFailure = maliDecision.probeFailure,
+        maliGamescope = maliGamescopePayload,
+    )?.let { status ->
         Timber.i("MaliVenus: %s", status)
         app.gamenative.accessibility.speech.VoxDeckSpeechRouter.announce(status)
     }

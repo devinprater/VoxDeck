@@ -9,32 +9,56 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 
-/** Versioned gamescope payload (gamescope, XWayland, scaling clients), fetched on the first gamescope launch. */
+/**
+ * Versioned gamescope payload (gamescope, XWayland, scaling clients), fetched on the first gamescope launch.
+ *
+ * Two payloads are kept:
+ *  - non-Mali GPUs keep GameNative's published payload ([ARCHIVE], downloaded and unchanged);
+ *  - Mali GPUs stage the patched bionic payload ([MALI_ARCHIVE]) shipped in the APK assets,
+ *    rebuilt from GameNative's gamescope source with the DroidDeck WSI/Mali patches applied
+ *    (see tools/gamescope/PATCHES.md).
+ * The payload directory is shared, so the install stamp records which payload is staged and
+ * [ensure] replaces a payload that belongs to the other variant.
+ */
 object GamescopePayload {
     const val VERSION = "20261121.1"
     const val ARCHIVE = "gamescope-gamenative-$VERSION.tzst"
+    const val MALI_VERSION = "20261226.1-mali"
+    const val MALI_ARCHIVE = "gamescope-gamenative-$MALI_VERSION.tzst"
     private const val STAMP = ".payload.version"
 
     fun directory(filesDir: File): File = GamescopeSettings.gamescopeDir(filesDir)
 
-    fun isReady(filesDir: File): Boolean {
+    fun versionFor(mali: Boolean): String = if (mali) MALI_VERSION else VERSION
+
+    fun archiveFor(mali: Boolean): String = if (mali) MALI_ARCHIVE else ARCHIVE
+
+    fun isReady(filesDir: File, mali: Boolean = false): Boolean {
         val dir = directory(filesDir)
         return File(dir, "bin").isDirectory &&
-            runCatching { File(dir, STAMP).readText().trim() }.getOrNull() == VERSION
+            runCatching { File(dir, STAMP).readText().trim() }.getOrNull() == versionFor(mali)
     }
 
-    suspend fun ensure(context: Context, onProgress: (Float) -> Unit = {}): File = withContext(Dispatchers.IO) {
+    suspend fun ensure(
+        context: Context,
+        mali: Boolean = false,
+        onProgress: (Float) -> Unit = {},
+    ): File = withContext(Dispatchers.IO) {
         val filesDir = context.filesDir
-        if (isReady(filesDir)) return@withContext directory(filesDir)
-        val archive = File(filesDir, ARCHIVE)
+        if (isReady(filesDir, mali)) return@withContext directory(filesDir)
+        val archiveName = archiveFor(mali)
+        val archive = File(filesDir, archiveName)
         if (!archive.isFile || archive.length() == 0L) {
             archive.delete()
             // A payload shipped inside the APK wins over the download: it is the
             // build that was exercised with this app, and it needs no network.
-            // Only when the asset is absent does the published archive get
-            // fetched.
-            if (copyFromAssets(context, archive)) {
+            // The Mali payload is only shipped in the APK; the non-Mali payload falls
+            // back to the published archive when no asset is present.
+            if (copyFromAssets(context, archive, archiveName)) {
                 onProgress(1.0f)
+            } else if (mali) {
+                archive.delete()
+                error("Mali gamescope payload $archiveName is missing from the APK")
             } else {
                 try {
                     SteamService.fetchFileWithFallback(ARCHIVE, archive, context, onProgress)
@@ -44,44 +68,45 @@ object GamescopePayload {
                 }
             }
         }
-        install(archive, filesDir)
+        install(archive, filesDir, mali)
     }
 
-    /** Whether this APK carries the payload, and if so, copy it out to [dest]. */
-    private fun copyFromAssets(context: Context, dest: File): Boolean {
+    /** Whether this APK carries [archiveName], and if so, copy it out to [dest]. */
+    private fun copyFromAssets(context: Context, dest: File, archiveName: String): Boolean {
         val assets = context.assets
-        val present = runCatching { assets.open(ARCHIVE).close() }.isSuccess
+        val present = runCatching { assets.open(archiveName).close() }.isSuccess
         if (!present) return false
         return runCatching {
-            assets.open(ARCHIVE).use { input -> dest.outputStream().use { output -> input.copyTo(output) } }
+            assets.open(archiveName).use { input -> dest.outputStream().use { output -> input.copyTo(output) } }
         }
             .onFailure {
-                Timber.w(it, "Failed to copy $ARCHIVE from assets")
+                Timber.w(it, "Failed to copy $archiveName from assets")
                 dest.delete()
             }
             .isSuccess
     }
 
     @Synchronized
-    internal fun install(archive: File, filesDir: File): File {
+    internal fun install(archive: File, filesDir: File, mali: Boolean = false): File {
         val target = directory(filesDir)
-        if (isReady(filesDir)) return target
+        val version = versionFor(mali)
+        if (isReady(filesDir, mali)) return target
         val tempDir = File(target.parentFile, "${target.name}.tmp")
         AssetUtils.deleteTree(tempDir)
         tempDir.mkdirs()
         if (!TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, archive, tempDir)) {
             AssetUtils.deleteTree(tempDir)
             archive.delete()
-            error("Failed to extract $ARCHIVE")
+            error("Failed to extract ${archive.name}")
         }
-        File(tempDir, STAMP).writeText(VERSION)
+        File(tempDir, STAMP).writeText(version)
         AssetUtils.deleteTree(target)
         if (!tempDir.renameTo(target)) {
             AssetUtils.deleteTree(tempDir)
-            error("Failed to promote $ARCHIVE")
+            error("Failed to promote ${archive.name}")
         }
         archive.delete()
-        Timber.i("Gamescope payload $VERSION ready at ${target.absolutePath}")
+        Timber.i("Gamescope payload $version ready at ${target.absolutePath}")
         return target
     }
 }

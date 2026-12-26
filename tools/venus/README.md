@@ -86,22 +86,38 @@ the pin and the rebuilt libraries together.
   `GAMESCOPE_DISABLE_EXPLICIT_SYNC=1`. VoxDeck already sets `XWAYLAND_NO_GLAMOR=1` on
   non-Adreno gamescope sessions and `GALLIUM_DRIVER=zink`.
 
-## gamescope WSI patches
+## gamescope WSI patches and Mali payload
 
 `tools/gamescope/patches` carries the WSI-layer and Mali/Venus gamescope patches from DroidDeck
-(0117, 0119, 0920-0936, 0998, 0999) with `tools/gamescope/PATCHES.md`. DroidDeck builds gamescope
-3.16.29 from source; VoxDeck's modern gamescope payload is GameNative's bionic build
-(`gamescope-gamenative-20261121.1.tzst`) and is not built from these patches in this branch. The
-X11 display server is the path that needs no gamescope change. On the gamescope display server
-the Venus env is applied and gamescope itself runs on Venus, but a phone test is needed; the
-strongly recommended patches there are 0927 (wl_shm upload every commit), 0930/0931 (no immutable
-YCbCr samplers / memory type fallback) and 0933-0936 (flippable image modifiers / swapchain
-remake retries).
+(0117, 0119, 0920-0936, 0998, 0999) with `tools/gamescope/PATCHES.md`. VoxDeck now ships a second
+bionic gamescope payload for Mali GPUs: `gamescope-gamenative-20261226.1-mali.tzst`, in
+`app/src/main/assets`. It is GameNative's gamescope source rebuilt for arm64 with the applicable
+DroidDeck patches (0921-0936; 0117/0119 and 0998/0999 are not built, see `PATCHES.md`). The
+non-Mali path keeps downloading GameNative's current payload `gamescope-gamenative-20261121.1.tzst`.
+`GamescopePayload.ensure(context, mali = ...)` stages the payload per GPU, and the Mali status
+line adds "Mali gamescope payload active." on gamescope sessions.
+
+On a Mali session the Venus env is applied and gamescope itself runs on Venus on both the X11
+and gamescope display servers; the gamescope display server on Mali/Venus still needs a phone test.
+
+## Host Vulkan probe
+
+Before routing to Venus, `MaliVenus.decide` runs `HostVulkanProbe` (`libhostvkprobe.so`, source
+and build script in `tools/hostvkprobe`). It probes the phone's real Vulkan driver for Vulkan 1.2,
+the six DXVK-required features (`fillModeNonSolid`, `multiViewport`, `shaderClipDistance`,
+`shaderCullDistance`, `textureCompressionBC`, `robustBufferAccess2`),
+`VK_KHR_external_memory_fd`/`VK_KHR_external_semaphore_fd`, and device-local/host-visible memory
+types. Only a passing probe routes to Venus. A failure speaks one short line naming the failed
+check ("Mali normal graphics active. Venus probe failed: ...") and uses the normal path; load,
+call and parse failures are caught, so an unexpected Mali driver does not crash.
 
 ## Not verified here
 
-Build and JVM unit tests only: this workspace has no Mali phone. The ICD, layer and server
-libraries were built and inspected (`readelf`: bionic, arm64, 16 KB-aligned LOAD segments,
-expected `NEEDED`/exports), not run on a device. The phone test must show DXVK accepts the GPU
-(layer reports the missing features), the vtest server starts on `vtest.sock`, and a game
-presents on the X11 display server.
+Build and JVM unit tests only: this workspace has no Mali phone. The ICD, layer, server libraries
+and the patched gamescope binary were built and inspected (`readelf`: bionic, arm64, 16 KB-aligned
+LOAD segments, expected `NEEDED`/exports; gamescope payload contains the patched `bin/gamescope`),
+not run on a device. The host Vulkan probe was built and its parser/status logic unit-tested, not
+run on a phone driver. The phone test must show DXVK accepts the GPU (layer reports the missing
+features), the vtest server starts on `vtest.sock`, a game presents on the X11 display server,
+and gamescope on the gamescope display server shows a frame; the log should show the probe result
+and the spoken status line.

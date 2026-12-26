@@ -20,6 +20,8 @@ object MaliVenus {
         val venusActive: Boolean,
         val available: Boolean,
         val toggleOn: Boolean,
+        /** Why the host Vulkan probe refused the route, or null when it passed/was not needed. */
+        val probeFailure: String? = null,
     )
 
     /** Pixel 9a reports "Mali-G715"; some ARM parts report the Immortalis brand. Adreno never matches. */
@@ -55,25 +57,49 @@ object MaliVenus {
         val (venusOn, explicit) = toggle(container)
         val bionic = container != null && !usrGlibc &&
             container.getContainerVariant().equals(Container.BIONIC, ignoreCase = true)
+        // Probe the real host GPU only when the route is otherwise a candidate. An explicit off
+        // switch stays off without touching Vulkan; a probe failure is recorded so the status line
+        // can name the check that failed.
+        val probe = if (mali && bionic && available && venusOn) HostVulkanProbe.probe() else null
         val active = mali && bionic && MaliAutoRoute.venusStandsIn(
             available = available,
-            // VoxDeck has no host Vulkan probe; Mali phones (Pixel 9a: Vulkan 1.3) meet gamescope's 1.2 minimum.
-            hostVulkanOk = true,
+            hostVulkanOk = probe?.ok ?: true,
             venusOn = venusOn,
             venusExplicit = explicit,
             gpuName = gpuName,
         )
-        return Decision(mali = mali, venusActive = active, available = available, toggleOn = venusOn)
+        return Decision(
+            mali = mali,
+            venusActive = active,
+            available = available,
+            toggleOn = venusOn,
+            probeFailure = if (probe != null && !probe.ok) probe.failureText else null,
+        )
     }
 
-    /** The spoken/logged status of the route. Null on every GPU that is not Mali: the normal path is unchanged there. */
+    /**
+     * The spoken/logged status of the route. Null on every GPU that is not Mali: the normal path
+     * is unchanged there. [probeFailure] names the failed host Vulkan check; [maliGamescope] is
+     * true on a gamescope session, where the Mali GPU stages the patched gamescope payload.
+     */
     @JvmStatic
-    fun statusText(mali: Boolean, venusActive: Boolean, available: Boolean, toggleOn: Boolean): String? = when {
-        !mali -> null
-        venusActive -> "Mali Venus graphics active."
-        !toggleOn -> "Mali normal graphics active. Venus is off."
-        !available -> "Mali normal graphics active. Venus is not bundled."
-        else -> "Mali normal graphics active."
+    fun statusText(
+        mali: Boolean,
+        venusActive: Boolean,
+        available: Boolean,
+        toggleOn: Boolean,
+        probeFailure: String? = null,
+        maliGamescope: Boolean = false,
+    ): String? {
+        if (!mali) return null
+        val status = when {
+            venusActive -> "Mali Venus graphics active."
+            !toggleOn -> "Mali normal graphics active. Venus is off."
+            !available -> "Mali normal graphics active. Venus is not bundled."
+            probeFailure != null -> "Mali normal graphics active. Venus probe failed: $probeFailure."
+            else -> "Mali normal graphics active."
+        }
+        return if (maliGamescope) "$status Mali gamescope payload active." else status
     }
 
     /** Adds the Venus env to the guest env, replacing the wrapper ICD extractGraphicsDriverFiles selected. */

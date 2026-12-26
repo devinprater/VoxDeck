@@ -44,4 +44,51 @@ class MaliVenusTest {
             MaliVenus.statusText(mali = true, venusActive = false, available = true, toggleOn = true),
         )
     }
+
+    @Test
+    fun `probe failure speaks which check failed and falls back to normal`() {
+        assertEquals(
+            "Mali normal graphics active. Venus probe failed: feature fillModeNonSolid is missing.",
+            MaliVenus.statusText(
+                mali = true,
+                venusActive = false,
+                available = true,
+                toggleOn = true,
+                probeFailure = "feature fillModeNonSolid is missing",
+            ),
+        )
+    }
+
+    @Test
+    fun `mali gamescope session names the payload in speech`() {
+        assertEquals(
+            "Mali Venus graphics active. Mali gamescope payload active.",
+            MaliVenus.statusText(
+                mali = true,
+                venusActive = true,
+                available = true,
+                toggleOn = true,
+                maliGamescope = true,
+            ),
+        )
+        assertEquals(
+            "Mali normal graphics active. Venus probe failed: VK_KHR_external_semaphore_fd is missing. Mali gamescope payload active.",
+            MaliVenus.statusText(
+                mali = true,
+                venusActive = false,
+                available = true,
+                toggleOn = true,
+                probeFailure = "VK_KHR_external_semaphore_fd is missing",
+                maliGamescope = true,
+            ),
+        )
+        assertNull(MaliVenus.statusText(mali = false, venusActive = false, available = true, toggleOn = true, maliGamescope = true))
+    }
+
+    @Test
+    fun `gamescope payload variant is separate per GPU`() {
+        assertEquals("20261121.1", app.gamenative.display.GamescopePayload.versionFor(mali = false))
+        assertEquals("20261226.1-mali", app.gamenative.display.GamescopePayload.versionFor(mali = true))
+        assertEquals("gamescope-gamenative-20261226.1-mali.tzst", app.gamenative.display.GamescopePayload.archiveFor(mali = true))
+    }
 }

@@ -4,14 +4,71 @@ These patches come from DroidDeck's `tools/gamescope/patches` (gamescope 3.16.29
 WSI-layer patches (0117, 0119), the non-Adreno/Mali-Venus series (0920-0936) and the forwarded
 producer fence patches (0998, 0999). They are kept here as source for a patched gamescope build.
 
-**Status in VoxDeck:** VoxDeck's modern gamescope payload is built by GameNative
-(`gamescope-gamenative-20261121.1.tzst`, bionic, with its own `libadrenotools_gamescope.so`
-WSI shim and `libgndrm_shim.so`). It is not built from these patches in this branch, so they are
-not compiled or verified here. The X11 display server is the path that works with VoxDeck's
-existing images. To support the gamescope display server on Mali/Venus, rebuild the payload from
-GameNative's gamescope source with at least 0927, 0930, 0931 and 0933-0936 applied (plus 0926,
-0929, 0932 for diagnostics); the Venus route already exports `GAMESCOPE_NO_YCBCR_SAMPLERS=1`,
-`GAMESCOPE_DISABLE_EXPLICIT_SYNC=1` and `MESA_VK_WSI_DEBUG=sw` for it.
+**Status in VoxDeck:** VoxDeck keeps two bionic gamescope payloads:
+
+* Non-Mali GPUs keep GameNative's published payload `gamescope-gamenative-20261121.1.tzst`
+  (downloaded unchanged; it has GameNative's own `libadrenotools_gamescope.so` WSI shim and
+  `libgndrm_shim.so`).
+* Mali GPUs stage `gamescope-gamenative-20261226.1-mali.tzst`, shipped in the APK assets
+  (`app/src/main/assets/`). It is GameNative's gamescope bionic build (GameNative/gamescope branch
+  `gamenative`, commit `f604d2d`) rebuilt for arm64 with these DroidDeck patches applied; only
+  `bin/gamescope` differs from the current payload (same `NEEDED` list, same payload layout).
+  `GamescopePayload` picks the payload per GPU, stamps `.payload.version` with the variant, and
+  `MaliVenus.statusText` says "Mali gamescope payload active." on a Mali gamescope session.
+
+The gamescope display server on Mali/Venus now runs on the patched binary; the X11 display server
+uses the same patched payload (no X11-specific gamescope change was needed).
+
+### Bionic build recipe
+
+Source: `https://github.com/GameNative/gamescope`, branch `gamenative`, commit `f604d2d`
+(submodules including `thirdparty/SPIRV-Headers`). Build environment:
+
+* NDK 27.3.13750724; termux aarch64 prefix from GameNative's `termuxfs-aarch64.tar`
+  (`android/ci/termux-prefix.sh` builds wayland-protocols 1.49, luajit, hwdata, libXres,
+  libxkbfile, xcb-util-wm, libXfont2, libxcvt and GL headers).
+* Host tools: wayland-scanner 1.24, glslangValidator; a host `xwayland.pc` and a host hwdata.pc
+  are needed by wlroots/libdisplay-info (the prefix's own wayland-scanner is aarch64 and cannot
+  run on the build machine). wlroots' generated `include/wayland-protocols/*-enum.h` were made
+  with `wayland-scanner enum-header` because the prefix's wayland-protocols was built without a
+  host scanner.
+* `android/build-gamescope.sh --setup-only` applied the GameNative patch train (0001-0054);
+  wlroots patches W1-W4 (`android/patches/wlroots`) were applied to the wlroots submodule.
+  Then `tools/gamescope/bionic/droiddeck-on-gamenative.patch` (the DroidDeck delta adapted to
+  that tree, relative to GameNative's patched `src/`) was applied with `git apply`.
+  It touches only `src/rendervulkan.cpp`/`.hpp`, `src/steamcompmgr.cpp`, `src/waitable.h`,
+  `src/Backends/WaylandBackend.cpp`, `src/Backends/SDLBackend.cpp` and five new headers.
+* Meson options: `--cross-file android/cross/aarch64-linux-android.txt --buildtype=release
+  -Ddrm_backend=enabled -Dsdl2_backend=disabled -Denable_openvr_support=false
+  -Denable_gamescope_wsi_layer=false -Denable_tests=false -Denable_zenity=false
+  -Dpipewire=disabled -Dinput_emulation=disabled -Davif_screenshots=disabled -Drt_cap=disabled
+  -Dwlroots:backends= -Dwlroots:session=disabled -Dwlroots:examples=false`.
+* Build only the servers: `ninja -C build-android src/gamescope src/gamescopereaper`. The build
+  recipe must remove the empty ` -Wl,-rpath, ` argument Meson emits in `build.ninja` (lld then
+  reports `stray --end-group`); libliftoff examples are not built.
+* Payload: the current payload extracted, `bin/gamescope` replaced with the built binary,
+  repacked deterministically (`tar --sort=name --mtime=@<epoch> --owner=0 --group=0
+  --numeric-owner -C stage -cf - bin lib share tmp | zstd -19`) as
+  `gamescope-gamenative-20261226.1-mali.tzst`.
+
+### Patch status on the bionic build
+
+| Patch | Status in `20261226.1-mali` |
+| --- | --- |
+| 0117, 0119 | Not compiled: they patch the gamescope WSI layer, and GameNative builds with `-Denable_gamescope_wsi_layer=false` (its `libadrenotools_gamescope.so` shim replaces the layer). |
+| 0921 | Applied (Imagination vendor ID 0x1010 uses the single-pixel RCAS shader). |
+| 0922 | Applied (PowerVR linear DMA-BUF import, FD memory type intersection; `dmabuf_import.hpp`). |
+| 0923 | Applied (`nested_surface_format.hpp` keeps an RGBA SDR copy surface for PowerVR). |
+| 0924, 0925 | Applied to source; SDL backend is disabled in the bionic build (`-Dsdl2_backend=disabled`), so they are not in the binary. |
+| 0926 | Applied (`GAMESCOPE_DISABLE_EXPLICIT_SYNC=1` turns explicit sync off in Wayland/SDL backends). |
+| 0927 | Applied (shm buffers are not memoized; every shm commit uploads). |
+| 0928 | Native equivalent in GameNative (`m_bNullDescriptor`, `nullImageView`/`nullYcbcrImageView`); DroidDeck's duplicate was not added. |
+| 0929 | Applied on top of GameNative's existing pipeline-failure log (adds SPIR-V capability list). |
+| 0930 | Adapted: GameNative's `GAMESCOPE_MALI_NO_IMMUTABLE_YCBCR` path also accepts VoxDeck's `GAMESCOPE_NO_YCBCR_SAMPLERS=1` and skips the probe. |
+| 0931 | Adapted into GameNative's `findMemoryType`: host-visible fallback without DEVICE_LOCAL and memory-type failure log. |
+| 0932 | Applied (waitable name/fd/target in the hung-up log; Wayland input thread names its display error). |
+| 0933, 0934, 0935, 0936 | Applied (flippable image modifier fallbacks + linear retry + swapchain remake retries/release); 0936's include hunk added by hand. |
+| 0998, 0999 | Skipped: they target DroidDeck's Wayland-host `droiddeck_frame_acquire_v1` producer-fence protocol, which GameNative's Android DRM backend does not implement. |
 
 Descriptions below are DroidDeck's, with the app name adjusted.
 
