@@ -84,11 +84,15 @@ class BattleNetOAuthActivity : ComponentActivity() {
                 if (handleRedirect(url)) return
                 when (val result = currentFlow.onPageFinished(url)) {
                     BattleNetSignInFlow.PageResult.Continue -> Unit
-                    BattleNetSignInFlow.PageResult.Retry -> {
-                        // Blizzard sent the ticket login to the account overview: clear the
-                        // ticket login's own cookies and open it once more.
-                        BattleNetCookies.clearTicketSession(currentFlow.region) {
-                            view?.post { if (!finished) view.loadUrl(currentFlow.startUrl) }
+                    is BattleNetSignInFlow.PageResult.Load -> {
+                        if (result.clearTicketCookies) {
+                            // Blizzard sent the ticket login to the account overview: clear the
+                            // ticket login's own cookies and open it once more.
+                            BattleNetCookies.clearTicketSession(currentFlow.region) {
+                                view?.post { if (!finished) view.loadUrl(result.url) }
+                            }
+                        } else {
+                            view?.post { if (!finished) view.loadUrl(result.url) }
                         }
                     }
                     is BattleNetSignInFlow.PageResult.Failed -> {

@@ -6,6 +6,7 @@
 //! one-to-one — see `docs/RUST_STORE_ENGINES.md` and the per-store `docs/RUST_<STORE>_PARITY.md`.
 
 pub mod amazon;
+pub mod battlenet;
 pub mod epic;
 pub mod gog;
 pub mod ordered_drain;

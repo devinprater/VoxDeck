@@ -2777,9 +2777,19 @@ fun preLaunchApp(
             // Audiogame Manager games that ship as an installer: install silently on first launch,
             // then start the installed game on the next one.
             if (gameSource == GameSource.CUSTOM_GAME) {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    app.gamenative.accessibility.agm.AudiogameSetupRunner.prepareLaunch(context, container)
-                }?.let { message ->
+                val launchMessages = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val messages = mutableListOf<String>()
+                    // Battle.net games: point the container at the installed game and write its
+                    // launch options from the signed-in account.
+                    runCatching { app.gamenative.service.battlenet.BattleNetSetupRunner.prepareLaunch(context, container) }
+                    runCatching { app.gamenative.accessibility.agm.AudiogameSetupRunner.prepareLaunch(context, container) }
+                        .getOrNull()?.let(messages::add)
+                    // Hearthstone Access: re-apply the community patch after a Hearthstone update.
+                    runCatching { app.gamenative.accessibility.hearthstone.HearthstoneAccessBootHook.prepareLaunch(context, container) }
+                        .getOrNull()?.let(messages::add)
+                    messages
+                }
+                launchMessages.forEach { message ->
                     app.gamenative.accessibility.speech.VoxDeckSpeechRouter.announce(message)
                 }
             }

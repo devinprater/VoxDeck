@@ -136,6 +136,15 @@
       "modAssetPattern": "*.zip",
       "wineDllOverrides": "version=n,b",
       "notes": "Installs Lovely Injector (version.dll) and the Blindfold accessibility mod for Balatro."
+    },
+    {
+      "id": "hearthstone-access",
+      "gameName": "Hearthstone",
+      "modName": "Hearthstone Access",
+      "loader": "PATCH",
+      "directUrl": "https://hearthstoneaccess.com/files/pre_patch.zip",
+      "patchFolder": "patch",
+      "notes": "Community screen reader patch for Hearthstone from hearthstoneaccess.com. Copies the patch folder (Accessibility, Hearthstone_Data, Strings) over the installed Hearthstone build. Tries the patch even when the game build is not listed, and re-applies it automatically after a Hearthstone update."
     }
   ]
 }

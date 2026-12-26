@@ -35,7 +35,13 @@ object BattleNetLoginGate {
             }
             val result = deferred.await()
             when (result) {
-                BattleNetSignInResult.Success -> VoxDeckSpeechRouter.announce(BattleNetAuth.MESSAGE_SUCCESS)
+                BattleNetSignInResult.Success -> {
+                    VoxDeckSpeechRouter.announce(BattleNetAuth.MESSAGE_SUCCESS)
+                    // Read the account's BattleTag, email, country and games from the account
+                    // pages now that the sign-in's web session exists.
+                    val app = context.applicationContext
+                    Thread({ runCatching { BattleNetLibrary.account(app, force = true) } }, "battlenet-account").start()
+                }
                 is BattleNetSignInResult.Failure -> VoxDeckSpeechRouter.announce(result.message)
                 BattleNetSignInResult.Cancelled -> VoxDeckSpeechRouter.announce(BattleNetAuth.MESSAGE_CANCELLED)
             }

@@ -283,6 +283,18 @@
             android:foregroundServiceType="dataSync" />
 
         <service
+            android:name=".service.AccessibilityModInstallService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".service.battlenet.BattleNetInstallService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
             android:name=".service.NexusModImportService"
             android:enabled="true"
             android:exported="false"

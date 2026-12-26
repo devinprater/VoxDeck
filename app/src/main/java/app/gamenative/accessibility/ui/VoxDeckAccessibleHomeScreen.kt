@@ -84,7 +84,6 @@ import timber.log.Timber
 
 private enum class VoxDeckTab(val title: String) {
     LIBRARY("My Library"),
-    HEARTHSTONE("Hearthstone"),
     AUDIOGAME_MANAGER("Audiogame Manager"),
     JVPA_GAMES("JVPA Games"),
     ACCESSIBILITY_MODS("Accessibility Mods"),
@@ -342,8 +341,6 @@ fun VoxDeckAccessibleHomeScreen(
                     onRequestUninstall = { item -> pendingUninstallItem = item },
                 )
 
-                VoxDeckTab.HEARTHSTONE -> app.gamenative.accessibility.hearthstone.HearthstoneTab()
-
                 VoxDeckTab.AUDIOGAME_MANAGER -> app.gamenative.accessibility.agm.AudiogameManagerTab(
                     onGameInstalled = { installedPath ->
                         libraryViewModel.addCustomGameFolder(installedPath)
@@ -375,40 +372,54 @@ fun VoxDeckAccessibleHomeScreen(
                     onOpenAudiogameManager = { selectedTab = VoxDeckTab.AUDIOGAME_MANAGER },
                 )
 
-                VoxDeckTab.STORES_SETTINGS -> AccessibleStoresAndSettingsTab(
-                    isSteamLoggedIn = SteamService.isLoggedIn,
-                    isGogSignedIn = GOGService.hasStoredCredentials(context),
-                    isEpicSignedIn = EpicService.hasStoredCredentials(context),
-                    isAmazonSignedIn = AmazonService.hasStoredCredentials(context),
-                    onSignInSteam = { onNavigateRoute(PluviaScreen.LoginUser.route) },
-                    onLogoutSteam = onLogout,
-                    onSignInGog = { context.startActivity(Intent(context, GOGOAuthActivity::class.java)) },
-                    onSignInEpic = { context.startActivity(Intent(context, EpicOAuthActivity::class.java)) },
-                    onSignInAmazon = { context.startActivity(Intent(context, AmazonOAuthActivity::class.java)) },
-                    onOpenDownloads = onDownloadsClick,
-                    onOpenSettings = { onNavigateRoute(PluviaScreen.Settings.route) },
-                    onOpenGlobalSettings = { showGlobalSettingsDialog = true },
-                    onOpenGlobalGestures = { gestureEditorTarget = null to null },
-                    onOpenHelp = { showHelpDialog = true },
-                    speechTestStatus = speechTestStatus,
-                    onTestSpeech = {
-                        speechTestStatus = "Testing speech…"
-                        scope.launch {
-                            VoxDeckSpeechRouter.reconnectIfNeeded(context)
-                            // Binding is asynchronous; give the screen reader a moment to connect.
-                            delay(1500)
-                            val backend = VoxDeckSpeechRouter.activeBackend().name
-                            val port = VoxDeckSpeechBridgeServer.activePort
-                            VoxDeckSpeechRouter.announce(
-                                "VoxDeck speech test. Active backend is $backend. Bridge port is $port.",
-                            )
-                            // Shown in a live region, so the screen reader reads it itself even
-                            // when the bridge above can't speak.
-                            speechTestStatus = VoxDeckSpeechRouter.describeStatus()
-                        }
-                    },
-                    onSwitchToClassicView = onSwitchToClassicView,
-                )
+                VoxDeckTab.STORES_SETTINGS -> {
+                    var showBattleNetStore by remember { mutableStateOf(false) }
+                    if (showBattleNetStore) {
+                        app.gamenative.accessibility.stores.BattleNetStoreScreen(
+                            libraryItems = libraryState.appInfoList,
+                            onPlayLibraryItem = { item -> onClickPlay(item.appId, false) },
+                            onRefreshLibrary = { libraryViewModel.onRefresh() },
+                            onBack = { showBattleNetStore = false },
+                        )
+                    } else {
+                        AccessibleStoresAndSettingsTab(
+                            isSteamLoggedIn = SteamService.isLoggedIn,
+                            isGogSignedIn = GOGService.hasStoredCredentials(context),
+                            isEpicSignedIn = EpicService.hasStoredCredentials(context),
+                            isAmazonSignedIn = AmazonService.hasStoredCredentials(context),
+                            isBattleNetSignedIn = app.gamenative.service.battlenet.BattleNetAuth.isSignedIn(context),
+                            onOpenBattleNet = { showBattleNetStore = true },
+                            onSignInSteam = { onNavigateRoute(PluviaScreen.LoginUser.route) },
+                            onLogoutSteam = onLogout,
+                            onSignInGog = { context.startActivity(Intent(context, GOGOAuthActivity::class.java)) },
+                            onSignInEpic = { context.startActivity(Intent(context, EpicOAuthActivity::class.java)) },
+                            onSignInAmazon = { context.startActivity(Intent(context, AmazonOAuthActivity::class.java)) },
+                            onOpenDownloads = onDownloadsClick,
+                            onOpenSettings = { onNavigateRoute(PluviaScreen.Settings.route) },
+                            onOpenGlobalSettings = { showGlobalSettingsDialog = true },
+                            onOpenGlobalGestures = { gestureEditorTarget = null to null },
+                            onOpenHelp = { showHelpDialog = true },
+                            speechTestStatus = speechTestStatus,
+                            onTestSpeech = {
+                                speechTestStatus = "Testing speech…"
+                                scope.launch {
+                                    VoxDeckSpeechRouter.reconnectIfNeeded(context)
+                                    // Binding is asynchronous; give the screen reader a moment to connect.
+                                    delay(1500)
+                                    val backend = VoxDeckSpeechRouter.activeBackend().name
+                                    val port = VoxDeckSpeechBridgeServer.activePort
+                                    VoxDeckSpeechRouter.announce(
+                                        "VoxDeck speech test. Active backend is $backend. Bridge port is $port.",
+                                    )
+                                    // Shown in a live region, so the screen reader reads it itself even
+                                    // when the bridge above can't speak.
+                                    speechTestStatus = VoxDeckSpeechRouter.describeStatus()
+                                }
+                            },
+                            onSwitchToClassicView = onSwitchToClassicView,
+                        )
+                    }
+                }
             }
         }
     }
@@ -984,6 +995,8 @@ private fun AccessibleStoresAndSettingsTab(
     isGogSignedIn: Boolean,
     isEpicSignedIn: Boolean,
     isAmazonSignedIn: Boolean,
+    isBattleNetSignedIn: Boolean,
+    onOpenBattleNet: () -> Unit,
     onSignInSteam: () -> Unit,
     onLogoutSteam: () -> Unit,
     onSignInGog: () -> Unit,
@@ -1033,6 +1046,11 @@ private fun AccessibleStoresAndSettingsTab(
         item {
             OutlinedButton(onClick = onSignInAmazon, modifier = Modifier.fillMaxWidth()) {
                 Text(if (isAmazonSignedIn) "Amazon Games: Signed In" else "Sign In to Amazon Games")
+            }
+        }
+        item {
+            Button(onClick = onOpenBattleNet, modifier = Modifier.fillMaxWidth()) {
+                Text(if (isBattleNetSignedIn) "Battle.net Store: Signed In" else "Battle.net Store: Sign In")
             }
         }
         item { HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp)) }

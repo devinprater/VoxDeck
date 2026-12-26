@@ -19,6 +19,15 @@ import timber.log.Timber
  * The ticket is stored encrypted with [Crypto] in app-private storage and is never logged.
  */
 object BattleNetAuth {
+    /**
+     * Counts account changes (a sign-out, or a sign-in as another account). What was read for one
+     * account (its games, its profile) carries the generation it was read under, so it is never
+     * kept for the next.
+     */
+    @Volatile
+    var generation: Long = 0L
+        private set
+
     const val HEARTHSTONE_CODE = "WTCG"
     const val CREDENTIALS_FILE = "battlenet_credentials.enc"
 
@@ -121,6 +130,8 @@ object BattleNetAuth {
         val accountId: String,
         val battleTag: String,
         val tickets: Map<String, StoredTicket>,
+        val email: String = "",
+        val country: String = "",
     )
 
     /**
@@ -165,6 +176,8 @@ object BattleNetAuth {
             accountId = json.optString("account"),
             battleTag = json.optString("battle_tag"),
             tickets = tickets,
+            email = json.optString("email"),
+            country = json.optString("country"),
         )
     }
 
@@ -213,6 +226,7 @@ object BattleNetAuth {
         } else {
             null
         }
+        val sameAccount = old != null && old.optString("kind") == KIND && old.optString("account") == ticket.substringAfterLast('-')
         val record = withTicket(old, ticket, code, savedAt)
         val bytes = Crypto.encrypt(record.toString().toByteArray(Charsets.UTF_8))
         val tmp = File(app.filesDir, "$CREDENTIALS_FILE.tmp")
@@ -227,6 +241,59 @@ object BattleNetAuth {
         } catch (e: Exception) {
             null
         } ?: throw IOException("the saved Battle.net sign-in could not be verified")
+        if (!sameAccount) generation++
         return saved
+    }
+
+    /**
+     * Keeps what the account page tells: the BattleTag the account shows as, and the email and
+     * country the Battle.net app writes into a game's launch options beside its ticket. Ported
+     * from DroidDeck's BattleNetAuth.rememberProfile.
+     */
+    @Synchronized
+    fun rememberProfile(context: Context, readUnder: Long, tag: String, email: String, country: String): Boolean {
+        if (readUnder != generation) return true
+        val app = context.applicationContext
+        val file = credentialsFile(context)
+        if (!file.exists()) return true
+        val (json, readable) = try {
+            val parsed = JSONObject(String(Crypto.decrypt(file.readBytes()), Charsets.UTF_8))
+            if (parsed.optString("kind") != KIND) return true
+            parsed to true
+        } catch (e: Exception) {
+            null to false
+        }
+        if (!readable || json == null) return false
+        val changed = (tag.isNotEmpty() && json.optString("battle_tag") != tag) ||
+            (email.isNotEmpty() && json.optString("email") != email) ||
+            (country.isNotEmpty() && json.optString("country") != country)
+        if (!changed) return true
+        if (tag.isNotEmpty()) json.put("battle_tag", tag)
+        if (email.isNotEmpty()) json.put("email", email)
+        if (country.isNotEmpty()) json.put("country", country)
+        val tmp = File(app.filesDir, "$CREDENTIALS_FILE.tmp")
+        return try {
+            tmp.writeBytes(Crypto.encrypt(json.toString().toByteArray(Charsets.UTF_8)))
+            if (!tmp.renameTo(file)) {
+                tmp.delete()
+                return false
+            }
+            val kept = JSONObject(String(Crypto.decrypt(file.readBytes()), Charsets.UTF_8))
+            (tag.isEmpty() || kept.optString("battle_tag") == tag) &&
+                (email.isEmpty() || kept.optString("email") == email) &&
+                (country.isEmpty() || kept.optString("country") == country)
+        } catch (e: Exception) {
+            tmp.delete()
+            false
+        }
+    }
+
+    /** Signs out: forgets the saved tickets and profile, then clears Battle.net's web cookies. */
+    @Synchronized
+    fun signOut(context: Context, done: () -> Unit = {}) {
+        generation++
+        val file = credentialsFile(context)
+        runCatching { if (file.exists()) file.delete() }
+        runCatching { BattleNetCookies.clearSession(done) }.onFailure { done() }
     }
 }
