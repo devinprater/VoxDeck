@@ -105,6 +105,8 @@ import app.gamenative.display.GamescopePayload
 import app.gamenative.SteamBootstrap
 import app.gamenative.data.GameSource
 import app.gamenative.data.GyroSettings
+import app.gamenative.mali.MaliVenus
+import app.gamenative.mali.VenusComponent
 import app.gamenative.gamefixes.GameFixesRegistry
 import app.gamenative.gamefixes.GameInputCompatibility
 import app.gamenative.inputcontrols.ControlProfileService
@@ -4732,6 +4734,15 @@ private fun setupXEnvironment(
     FileUtils.clear(imageFs.getTmpDir())
 
     val usrGlibc: Boolean = container.getContainerVariant().equals(Container.GLIBC, ignoreCase = true)
+    // Mali/Venus route (app/gamenative/mali): only on a Mali GPU in a bionic container. Every other
+    // GPU leaves the normal path alone. Stage the ICD and compat layer now; apply the env once all
+    // container and graphics env vars are in place, before the guest program starts.
+    val maliDecision = MaliVenus.decide(context, container, usrGlibc)
+    var maliVenusActive = maliDecision.venusActive
+    if (maliVenusActive && !VenusComponent.stage(context)) {
+        Timber.e("MaliVenus: could not stage the ICD or compat layer; using the normal path")
+        maliVenusActive = false
+    }
     val guestProgramLauncherComponent = if (usrGlibc) {
         Timber.i("Setting guestProgramLauncherComponent to GlibcProgramLauncherComponent")
         GlibcProgramLauncherComponent(
@@ -4992,6 +5003,13 @@ private fun setupXEnvironment(
         environment.addComponent(VortekRendererComponent(xServer, UnixSocketConfig.createSocket(rootPath, UnixSocketConfig.VORTEK_SERVER_PATH), options2, context))
     }
 
+    // Apply the Mali route last so it replaces the wrapper ICD extractGraphicsDriverFiles selected.
+    if (maliVenusActive) {
+        MaliVenus.applySessionEnv(envVars, context)
+    } else if (maliDecision.mali) {
+        MaliVenus.applyNormalEnv(envVars)
+    }
+
     guestProgramLauncherComponent.envVars = EnvVars().apply { putAll(envVars) }
 
     val gameTerminationCallback = Callback<Int> { status ->
@@ -5052,6 +5070,8 @@ private fun setupXEnvironment(
     } else {
         guestProgramLauncherComponent.setTerminationCallback(gameTerminationCallback)
     }
+
+    if (maliVenusActive) environment.addComponent(VenusComponent(context))
 
     environment.addComponent(guestProgramLauncherComponent)
 
@@ -5127,6 +5147,12 @@ private fun setupXEnvironment(
         } catch (e: Exception) {
             Timber.tag("replaceXAudioDllsFromRedistributable").w(e, "Failed to replace XAudio DLLs; continuing launch")
         }
+    }
+
+    // Spoken status so Landon can hear which graphics path this session uses (Mali only).
+    MaliVenus.statusText(maliDecision.mali, maliVenusActive, maliDecision.available, maliDecision.toggleOn)?.let { status ->
+        Timber.i("MaliVenus: %s", status)
+        app.gamenative.accessibility.speech.VoxDeckSpeechRouter.announce(status)
     }
 
     xServer.winHandler.start()

@@ -69,6 +69,8 @@ data class ContainerData(
     val strictShaderMath: Boolean = true,
     val useDRI3: Boolean = true,
     val hdrEnabled: Boolean = false,
+    /** Mali only: true (default) routes Vulkan through Venus; false keeps VoxDeck's normal wrapper path. */
+    val maliVenus: Boolean = true,
     /** Gamescope output (`-W`/`-H`) resolution; [GamescopeSettings.OUTPUT_RESOLUTION_OFF] follows the container's General-tab screen size. */
     val gamescopeOutputResolution: String = GamescopeSettings.OUTPUT_RESOLUTION_DEFAULT,
     val gamescopeGuestGl: String = GamescopeSettings.GUEST_GL_DEFAULT,
@@ -192,6 +194,7 @@ data class ContainerData(
                     "externalDisplaySwap" to state.externalDisplaySwap,
                     "useDRI3" to state.useDRI3,
                     "hdrEnabled" to state.hdrEnabled,
+                    "maliVenus" to state.maliVenus,
                     "gamescopeOutputResolution" to state.gamescopeOutputResolution,
                     "gamescopeGuestGl" to state.gamescopeGuestGl,
                     "language" to state.language,
@@ -278,6 +281,7 @@ data class ContainerData(
                     externalDisplaySwap = (savedMap["externalDisplaySwap"] as? Boolean) ?: false,
                     useDRI3 = (savedMap["useDRI3"] as? Boolean) ?: true,
                     hdrEnabled = (savedMap["hdrEnabled"] as? Boolean) ?: false,
+                    maliVenus = (savedMap["maliVenus"] as? Boolean) ?: true,
                     gamescopeOutputResolution = (savedMap["gamescopeOutputResolution"] as? String)
                         ?: GamescopeSettings.OUTPUT_RESOLUTION_DEFAULT,
                     gamescopeGuestGl = (savedMap["gamescopeGuestGl"] as? String)

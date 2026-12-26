@@ -634,7 +634,13 @@ public class BionicProgramLauncherComponent extends GuestProgramLauncherComponen
         envVars.put("GAMESCOPE_X11_DISPLAY", x11SocketDir + "/.X11-unix/X0");
 
         File sessionIcd = new File(context.getFilesDir(), "gamescope/share/vulkan/icd.d/adrenotools_gamescope.aarch64.json");
-        envVars.put("VK_ICD_FILENAMES", sessionIcd.getAbsolutePath());
+        // The Mali Venus route already set VK_ICD_FILENAMES to its virtio ICD (and VTEST_SOCKET_NAME);
+        // keep it so gamescope, Xwayland and the game all use Venus. Every other GPU keeps the shim.
+        if (envVars.has("VTEST_SOCKET_NAME")) {
+            Log.i("BionicProgramLauncherComponent", "Venus route active: keeping VK_ICD_FILENAMES=" + envVars.get("VK_ICD_FILENAMES"));
+        } else {
+            envVars.put("VK_ICD_FILENAMES", sessionIcd.getAbsolutePath());
+        }
 
         if (container != null && container.getGraphicsDriver() != null)
             envVars.put("GNDRM_DRIVER_TYPE", container.getGraphicsDriver());
