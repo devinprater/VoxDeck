@@ -14,7 +14,7 @@ library is compiled here from the revisions in `tools/venus/pins.env`:
 | File | Built from | Recipe |
 | --- | --- | --- |
 | `assets/venus/libvulkan_virtio.so` | Mesa `MESA_VERSION` + DroidDeck's `tools/venus/mesa-venus-vtest.patch` at `DROIDDECK_COMMIT`; X11 headers from zchwen `HELPERS_COMMIT` | `build-icd.sh` (NDK, `-Dplatforms=android,x11`, `vk_icd*` exports added, XCB linked against empty SONAME stubs) |
-| `assets/venus/linuxfs/usr/local/lib/droiddeck-mali/libVkLayer_droiddeck_mali_compat.so` and its `.json` manifest | DroidDeck `tools/venus/layer` at `DROIDDECK_COMMIT`, plus `layer-bionic.patch` (`getprogname()`) | `build-layer.sh` (NDK clang, 16 KB alignment) |
+| `assets/venus/linuxfs/usr/local/lib/droiddeck-mali/libVkLayer_droiddeck_mali_compat.so` and its `.json` manifest | DroidDeck `tools/venus/layer` at `DROIDDECK_COMMIT`, plus `layer-bionic.patch` (`getprogname()`) and `layer-device-fix.patch` (`geometryStreams`) | `build-layer.sh` (NDK clang, 16 KB alignment) |
 | `jniLibs/arm64-v8a/libvirgl_test_server.so`, `libvirgl_render_server.so`, `libvenus_virglrenderer.so` | virglrenderer `VIRGLRENDERER_VERSION` at its tag + DroidDeck's three `virglrenderer-*.patch` at `DROIDDECK_COMMIT` | `build-vtest.sh` (NDK, `-Dvenus=true`, vtest server) |
 | `jniLibs/arm64-v8a/libepoxy.so` | libepoxy `LIBEPOXY_VERSION` | `build-vtest.sh` (NDK, meson) |
 
@@ -29,7 +29,8 @@ these bionic vtest files before VoxDeck built them from source. No VoxDeck build
 ### Rebuilding and updating
 
 `ci-build.sh` fetches DroidDeck at `DROIDDECK_COMMIT` (`fetch-droiddeck.sh`, applying
-`layer-bionic.patch`), the upstream sources, then builds and stages everything. It needs
+`layer-bionic.patch` and `layer-device-fix.patch`), the upstream sources, then builds and stages
+everything. It needs
 `ANDROID_NDK_HOME` (VoxDeck pins NDK 27.3.13750724), `meson`/`ninja` and a python3 with
 `mako`/`pyyaml`/`packaging` first on `PATH`, `patchelf` (`pip install patchelf`), `git`, `curl`,
 `tar` and `patch`.
@@ -102,6 +103,16 @@ line adds "Mali gamescope payload active." on gamescope sessions.
 
 On a Mali session the Venus env is applied and gamescope itself runs on Venus on both the X11
 and gamescope display servers; the gamescope display server on Mali/Venus still needs a phone test.
+
+## DXVK 1.10.3 and geometryStreams
+
+DXVK 1.10.3 (VoxDeck's default DXVK on non-Turnip GPUs) always requests `geometryStreams` with
+`transformFeedback`, although it only checks `transformFeedback` and never uses geometry streams.
+Mali-G715 drivers report `transformFeedback` true and `geometryStreams` false (one stream), so
+the Venus ICD refused `vkCreateDevice` with `VK_ERROR_FEATURE_NOT_PRESENT` on the phone.
+`layer-device-fix.patch` clears the `geometryStreams` request for the driver call when the driver
+reports it false, and puts it back afterwards, like the `robustBufferAccess2` handling. The layer
+now also logs the result, gaps, feature chain and enabled extensions when `vkCreateDevice` fails.
 
 ## Host Vulkan probe
 
