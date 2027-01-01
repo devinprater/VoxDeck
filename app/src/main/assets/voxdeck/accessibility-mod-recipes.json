@@ -134,7 +134,7 @@
       "loaderAssetPattern": "lovely-x86_64-pc-windows-msvc.zip",
       "modRepo": "bradjrenshaw/blindfold",
       "modAssetPattern": "*.zip",
-      "wineDllOverrides": "version=n,b",
+      "wineDllOverrides": "version=n,b;uiautomationcore=d",
       "sapiBridge": true,
       "userModsDir": "AppData/Roaming/Balatro/Mods",
       "modFolder": "Blindfold",

@@ -406,6 +406,65 @@ class AccessibilityModsTest {
     }
 
     @Test
+    fun `balatro recipe disables wine UIA for Prism without changing other recipes`() {
+        val recipesFile = File("src/main/assets/voxdeck/accessibility-mod-recipes.json")
+        val recipes = AccessibilityModRecipes.parseJson(recipesFile.readText())
+        val balatro = recipes.firstOrNull { it.id == "balatro-blindfold" }
+        assertNotNull(balatro)
+        assertTrue(
+            "Balatro must disable Wine's UIA so Prism does not report a false reader",
+            balatro!!.wineDllOverrides.split(';').any { it.trim() == "uiautomationcore=d" },
+        )
+        assertTrue(
+            "Only Balatro should disable uiautomationcore",
+            recipes.filter { it.id != "balatro-blindfold" }.none { recipe ->
+                recipe.wineDllOverrides.split(';').any {
+                    it.substringBefore('=').trim().equals("uiautomationcore", ignoreCase = true)
+                }
+            },
+        )
+        assertEquals(
+            "version=n,b;uiautomationcore=d",
+            AccessibilityModInstaller.mergeDllOverrides("version=n,b", balatro.wineDllOverrides),
+        )
+    }
+
+    @Test
+    fun `fresh blindfold install seeds sapi5 auto voice and preserves existing settings`() {
+        val root = java.nio.file.Files.createTempDirectory("voxdeck-blindfold-settings").toFile()
+        try {
+            val winePrefix = File(root, ".wine")
+            assertTrue(AccessibilityModInstaller.seedRecipeSettings("balatro-blindfold", winePrefix))
+            val settingsFile = File(
+                winePrefix,
+                "drive_c/users/xuser/AppData/Roaming/Balatro/blindfold_settings.lua",
+            )
+            assertTrue("Fresh install must create blindfold_settings.lua", settingsFile.isFile)
+            assertEquals(
+                "return {[\"speech.voice\"]=\"ebded7ecdc910de6\"}",
+                settingsFile.readText(),
+            )
+
+            val savedChoice = "return {[\"speech.voice\"]=\"auto\", [\"speech.rate\"]=70}\n"
+            settingsFile.writeText(savedChoice)
+            assertFalse(AccessibilityModInstaller.seedRecipeSettings("balatro-blindfold", winePrefix))
+            assertEquals(
+                "Existing saved voice settings must not be overwritten",
+                savedChoice,
+                settingsFile.readText(),
+            )
+
+            val otherPrefix = File(root, "other").apply { mkdirs() }
+            assertFalse(AccessibilityModInstaller.seedRecipeSettings("stardew-valley-access", otherPrefix))
+            assertFalse(
+                File(otherPrefix, "drive_c/users/xuser/AppData/Roaming/Balatro/blindfold_settings.lua").exists(),
+            )
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `matches steam library item by appId and non-steam item by normalized title`() {
         val catalog = listOf(
             BlindAccessibleGame(

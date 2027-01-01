@@ -53,6 +53,9 @@ data class InstalledModRecord(
 object AccessibilityModInstaller {
 
     private const val MANIFEST_FILE = ".voxdeck_mods.json"
+    private const val BALATRO_BLINDFOLD_RECIPE_ID = "balatro-blindfold"
+    internal const val BLINDFOLD_SETTINGS_PATH = "AppData/Roaming/Balatro/blindfold_settings.lua"
+    internal const val BLINDFOLD_SETTINGS_SEED = "return {[\"speech.voice\"]=\"ebded7ecdc910de6\"}"
 
     /**
      * Resolves the game's installed directory on disk across Steam, GOG, Epic, Amazon, and Local games.
@@ -223,6 +226,9 @@ object AccessibilityModInstaller {
             // 4. Patch any bundled nvdaControllerClient32/64.dll or Tolk.dll with VoxDeck's bridge DLLs
             onProgress("Patching speech bridge DLLs")
             AudiogameInstaller.patchBundledSpeechDlls(context, gameDir)
+
+            // 4b. Seed per-recipe Wine AppData defaults only when the user has no saved file yet.
+            seedRecipeSettings(context, recipe, libraryItem.appId)
 
             // 5. Apply Wine DLL overrides (e.g., version=n,b or winhttp=n,b) to the game's container if present
             if (recipe.wineDllOverrides.isNotBlank()) {
@@ -630,6 +636,43 @@ object AccessibilityModInstaller {
             }
         }
         return extracted
+    }
+
+    /**
+     * Seeds a recipe's first-run settings into the game's Wine user profile. An existing file is
+     * never replaced, so a choice the user saved survives reinstall and update.
+     */
+    internal fun seedRecipeSettings(recipeId: String, winePrefix: File): Boolean {
+        if (recipeId != BALATRO_BLINDFOLD_RECIPE_ID) return false
+        val settingsFile = File(winePrefix, "drive_c/users/${com.winlator.xenvironment.ImageFs.USER}/$BLINDFOLD_SETTINGS_PATH")
+        if (settingsFile.exists()) return false
+        return runCatching {
+            settingsFile.parentFile?.mkdirs()
+            if (!settingsFile.createNewFile()) return@runCatching false
+            settingsFile.writeText(BLINDFOLD_SETTINGS_SEED)
+            true
+        }.getOrElse { e ->
+            Timber.w(e, "[VoxDeckMods] Could not seed %s settings at %s", recipeId, settingsFile.absolutePath)
+            false
+        }
+    }
+
+    private fun seedRecipeSettings(context: Context, recipe: AccessibilityModRecipe, appId: String) {
+        if (recipe.id != BALATRO_BLINDFOLD_RECIPE_ID) return
+        try {
+            // A fresh game install may not have its Wine prefix yet; create or reuse the container
+            // so Balatro's settings file lands in the real prefix before the first launch.
+            val container = ContainerUtils.getOrCreateContainer(context, appId)
+            val seeded = seedRecipeSettings(recipe.id, File(container.rootDir, ".wine"))
+            Timber.i(
+                "[VoxDeckMods] %s settings seed for %s: %s",
+                recipe.id,
+                appId,
+                if (seeded) "created" else "kept existing settings",
+            )
+        } catch (e: Exception) {
+            Timber.w(e, "[VoxDeckMods] Could not seed %s settings for %s", recipe.id, appId)
+        }
     }
 
     private fun applyContainerDllOverrides(context: Context, appId: String, overridesToAdd: String) {
