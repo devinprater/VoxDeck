@@ -849,6 +849,7 @@ fun XServerScreen(
             sc.mapper = null
             ui.exitWatchJob?.cancel()
             ui.exitWatchJob = null
+            MelonLoaderLaunchSpeechWatch.stop()
             keyboardEscMenuHandler.cancel()
         }
     }
@@ -2077,6 +2078,7 @@ fun XServerScreen(
     val onGuestProgramTerminated: (AndroidEvent.GuestProgramTerminated) -> Unit = {
         Timber.i("onGuestProgramTerminated")
         SteamHostStatusWatch.stop()
+        MelonLoaderLaunchSpeechWatch.stop()
         // steamhost quits right after reporting a failure; the session ends when its dialog is closed.
         if (steamHostFailure == null) {
             exit(ui.xServerView!!.getxServer().winHandler, ui.frameRating, currentAppInfo, container, appId, onExit, navigateBack, "guest_terminated")
@@ -5497,6 +5499,18 @@ private fun setupXEnvironment(
 
     xServer.winHandler.start()
     try {
+        if (!bootToContainer && !testGraphics &&
+            MelonLoaderLaunchSpeechWatch.isEnabled(gameSource, gameIdForTicket)
+        ) {
+            val gameDir = container?.let { PreInstallSteps.getGameDir(it) }?.takeIf { it.isDirectory }
+                ?: runCatching { SteamService.getAppDirPath(gameIdForTicket) }.getOrNull()
+                    ?.let(::File)?.takeIf { it.isDirectory }
+            if (gameDir != null) {
+                MelonLoaderLaunchSpeechWatch.start(gameDir)
+            } else {
+                Timber.w("MelonLoader launch speech: game folder not found")
+            }
+        }
         immersiveHooks?.windowsVr?.beforeGuestProcessStart()
         environment.startEnvironmentComponents()
         immersiveHooks?.windowsVr?.onEnvironmentStarted()
@@ -5505,6 +5519,7 @@ private fun setupXEnvironment(
         }
     } catch (e: Exception) {
         Timber.e(e, "Failed to start environment components, cleaning up")
+        MelonLoaderLaunchSpeechWatch.stop()
         runCatching { xServer.winHandler.stop() }
         try {
             environment.stopEnvironmentComponents()
@@ -6164,6 +6179,7 @@ private fun exit(
     reason: String,
 ) {
     Timber.i("Exit called: $reason")
+    MelonLoaderLaunchSpeechWatch.stop()
 
     if (!isExiting.compareAndSet(false, true)) {
         Timber.i("Exit already in progress, ignoring duplicate request")
