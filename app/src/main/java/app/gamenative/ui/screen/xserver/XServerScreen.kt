@@ -187,6 +187,7 @@ import app.gamenative.utils.downloader.DXWrapperDownloader
 import app.gamenative.utils.downloader.GraphicsDriverDownloader
 import app.gamenative.utils.PreInstallSteps
 import app.gamenative.utils.ProtonCrypt32Fix
+import app.gamenative.utils.WineTabtipOff
 import app.gamenative.utils.SteamHostAuth
 import app.gamenative.utils.SteamInstallScriptRegistry
 import app.gamenative.utils.RedistComponents
@@ -5323,6 +5324,7 @@ private fun setupXEnvironment(
         appId = appId,
         container = container,
     )
+    WineTabtipOff.apply(envVars)
     guestProgramLauncherComponent.envVars = EnvVars().apply { putAll(envVars) }
 
     val gameTerminationCallback = Callback<Int> { status ->

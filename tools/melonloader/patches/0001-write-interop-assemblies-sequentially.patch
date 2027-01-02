@@ -1,0 +1,13 @@
+diff --git a/Dependencies/Il2CppAssemblyGenerator/Packages/Il2CppInterop.cs b/Dependencies/Il2CppAssemblyGenerator/Packages/Il2CppInterop.cs
+index 2f98580..847250c 100644
+--- a/Dependencies/Il2CppAssemblyGenerator/Packages/Il2CppInterop.cs
++++ b/Dependencies/Il2CppAssemblyGenerator/Packages/Il2CppInterop.cs
+@@ -48,7 +48,7 @@ namespace MelonLoader.Il2CppAssemblyGenerator.Packages
+                 OutputDir = OutputFolder,
+                 UnityBaseLibsDir = Core.unitydependencies.Destination,
+                 ObfuscatedNamesRegex = string.IsNullOrEmpty(Core.deobfuscationRegex.Regex) ? null : new Regex(Core.deobfuscationRegex.Regex),
+-                Parallel = true,
++                Parallel = false,
+                 Il2CppPrefixMode = GeneratorOptions.PrefixMode.OptOut,
+                 
+ #if ARM64

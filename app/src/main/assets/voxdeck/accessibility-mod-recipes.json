@@ -80,6 +80,39 @@
       "notes": "Dedicated screen reader mod for Final Fantasy VI Pixel Remaster with menus, battle reading, and field pathfinding via MelonLoader x64."
     },
     {
+      "id": "super-auto-pets-access",
+      "gameName": "Super Auto Pets",
+      "steamAppId": 1714040,
+      "modName": "Super Auto Pets Accessibility",
+      "loader": "MELONLOADER",
+      "loaderRepo": "LavaGang/MelonLoader",
+      "loaderAssetPattern": "MelonLoader.x64.zip",
+      "modRepo": "GreenBeanGravy/SuperAutoAccessibility",
+      "modAssetPattern": "SuperAutoAccessibility.dll",
+      "bundledSpeechDirs": ["Mods/TolkLibs"],
+      "fexSequentialInterop": true,
+      "wineDllOverrides": "version=n,b;winhttp=n,b",
+      "sapiBridge": true,
+      "dotnetRuntime": {
+        "version": "6.0.36",
+        "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-win-x64.zip",
+        "sha256": "c077ccc342c5571ceb7a3c06d1dfbc99b989ed5a6e0f3a0b0b450531c1259615"
+      },
+      "wineIcu": {
+        "version": "6.8.2",
+        "url": "https://raw.githubusercontent.com/ValveSoftware/Proton/4e21446d57c7db2c092aa6198720b6e6e264eeee/icu/icu-6.8.2-x86_64.tar.xz",
+        "sha256": "5fc3a5cf3af42d96f11c59db3033401ebd9488a2807175dd1931c873ca9a3387"
+      },
+      "cpp2il": {
+        "dumperVersion": "2022.1.0-pre-release.21",
+        "url": "https://nightly.link/SamboyCoding/Cpp2IL/actions/runs/51661816589/Cpp2IL-net9-win-x64.zip",
+        "sha256": "280460f5f499405a524cae98c69f08cb7e9e919642ce0ef9699dcb7fde4cffcc",
+        "pluginUrl": "https://github.com/SamboyCoding/Cpp2IL/releases/download/2022.1.0-pre-release.21/Cpp2IL.Plugin.StrippedCodeRegSupport.dll",
+        "pluginSha256": "2cc4f8c66541f18b4daed5410149ee7859c3190454d30bda5ccd0895d2989ee6"
+      },
+      "notes": "Installs MelonLoader (0.7.3+ required for Unity 6) into the game folder and Super Auto Pets Accessibility into Mods. Seeds Microsoft's pinned .NET 6.0.36 x64 portable runtime into MelonLoader/Dependencies/dotnet so MelonLoader's hostfxr loads. Seeds Wine's ICU 6.8.2 x86_64 DLLs (icuuc68.dll, icuin68.dll, icudt68.dll) into the container Wine prefix's drive_c/windows/system32, and pre-seeds a pinned Cpp2IL development build (2026-12-24, includes the Unity 6 metadata-registration fix) with its StrippedCodeRegSupport plugin and matching Config.cfg under MelonLoader/Dependencies/Il2CppAssemblyGenerator so MelonLoader skips its old 2022.1.0-pre-release.21 download. On FEX/ARM64EC containers, replaces MelonLoader 0.7.5's Il2CppAssemblyGenerator.dll with a pinned source-built copy that writes generated interop assemblies sequentially so FEX thread creation cannot stall at Writing assemblies. On first launch MelonLoader still downloads Unity dependencies and generates MelonLoader/Il2CppAssemblies; this needs internet once and can take several minutes, and the game still launches without the mod if generation fails. Uses Tolk/SAPI speech plus UnityA11y/AccessKit UI Automation through VoxDeck's Wine Access bridge (keeps UIA enabled)."
+    },
+    {
       "id": "persona-4-golden-access",
       "gameName": "Persona 4 Golden",
       "steamAppId": 1113000,

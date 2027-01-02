@@ -4,6 +4,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.winlator.container.Container
 import java.io.File
 import java.nio.file.Files
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -102,6 +103,76 @@ class WineEnvVarFixTest {
         assertTrue(container.envVars.contains("WINEESYNC=1"))
         assertTrue(container.envVars.contains("WINEDLLOVERRIDES=icu=n"))
         assertTrue(configFile.exists())
+    }
+
+    @Test
+    fun apply_superAutoPetsFix_disablesWriteXorExecuteAndKeepsExistingVars() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val container = createContainer("c4", "WINEESYNC=1")
+        val configFile = container.configFile
+        if (configFile.exists()) {
+            configFile.delete()
+        }
+
+        val result = STEAM_Fix_1714040.apply(
+            context = context,
+            gameId = "1714040",
+            installPath = "",
+            installPathWindows = "",
+            container = container,
+        )
+
+        assertTrue(result)
+        assertTrue(container.envVars.contains("WINEESYNC=1"))
+        assertTrue(container.envVars.contains("DOTNET_EnableWriteXorExecute=0"))
+        assertTrue(!container.envVars.contains("DOTNET_PROCESSOR_COUNT"))
+        assertTrue(!container.envVars.contains("WINEDLLOVERRIDES"))
+        assertTrue(configFile.exists())
+    }
+
+    @Test
+    fun apply_superAutoPetsFix_leavesExistingDllOverridesAlone() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val container = createContainer("c6", "WINEDLLOVERRIDES=version=n,b;winhttp=n,b")
+        val configFile = container.configFile
+        if (configFile.exists()) {
+            configFile.delete()
+        }
+
+        val result = STEAM_Fix_1714040.apply(
+            context = context,
+            gameId = "1714040",
+            installPath = "",
+            installPathWindows = "",
+            container = container,
+        )
+
+        assertTrue(result)
+        val envVars = com.winlator.core.envvars.EnvVars(container.envVars)
+        assertEquals("version=n,b;winhttp=n,b", envVars.get("WINEDLLOVERRIDES"))
+        assertTrue(configFile.exists())
+    }
+
+    @Test
+    fun apply_superAutoPetsFix_doesNotOverrideUserWriteXorExecuteSetting() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val container = createContainer("c5", "DOTNET_EnableWriteXorExecute=1")
+        val configFile = container.configFile
+        if (configFile.exists()) {
+            configFile.delete()
+        }
+
+        val result = STEAM_Fix_1714040.apply(
+            context = context,
+            gameId = "1714040",
+            installPath = "",
+            installPathWindows = "",
+            container = container,
+        )
+
+        assertTrue(result)
+        assertTrue(container.envVars.contains("DOTNET_EnableWriteXorExecute=1"))
+        assertTrue(!container.envVars.contains("DOTNET_EnableWriteXorExecute=0"))
     }
 
     private fun createContainer(id: String, envVars: String): Container {

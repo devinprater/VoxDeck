@@ -54,15 +54,21 @@ class VoxDeckSpeechBridgeInjectorTest {
     }
 
     @Test
-    fun `bundled accessible_output2 folders are found outside system folders`() {
+    fun `bundled speech folders including TolkLibs are found outside system folders`() {
         val root = Files.createTempDirectory("voxdeck-ao2-scan").toFile()
         try {
             val driveC = File(root, "drive_c").apply { mkdirs() }
             val gameLib = File(driveC, "Program Files (x86)/City_Of_Division/accessible_output2").apply { mkdirs() }
+            val tolkLibs = File(driveC, "Program Files (x86)/Super Auto Pets/Mods/TolkLibs").apply { mkdirs() }
             File(driveC, "windows/accessible_output2").mkdirs()
             File(driveC, "voxdeck/accessible_output2").mkdirs()
+            File(driveC, "windows/TolkLibs").mkdirs()
+            File(driveC, "voxdeck/TolkLibs").mkdirs()
             val found = AudiogameInstaller.findAccessibleOutput2Dirs(driveC)
-            assertEquals(listOf(gameLib.canonicalFile), found.map { it.canonicalFile })
+            assertEquals(
+                listOf(gameLib.canonicalFile, tolkLibs.canonicalFile),
+                found.map { it.canonicalFile },
+            )
         } finally {
             root.deleteRecursively()
         }

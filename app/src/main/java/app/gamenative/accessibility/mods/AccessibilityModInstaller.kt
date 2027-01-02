@@ -1,6 +1,7 @@
 package app.gamenative.accessibility.mods
 
 import android.content.Context
+import app.gamenative.accessibility.agm.AgmWinetricks
 import app.gamenative.accessibility.agm.AudiogameInstaller
 import app.gamenative.accessibility.hearthstone.HearthstoneAccess
 import app.gamenative.data.GameSource
@@ -11,15 +12,19 @@ import app.gamenative.service.epic.EpicService
 import app.gamenative.service.gog.GOGService
 import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.CustomGameScanner
+import com.winlator.container.Container
 import com.winlator.xenvironment.ImageFs
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
 import org.json.JSONArray
 import org.json.JSONObject
 import timber.log.Timber
@@ -53,6 +58,16 @@ data class InstalledModRecord(
 object AccessibilityModInstaller {
 
     private const val MANIFEST_FILE = ".voxdeck_mods.json"
+
+    internal const val FEX_INTEROP_ASSET =
+        "voxdeck/melonloader/fex-sequential/Il2CppAssemblyGenerator.dll"
+    internal const val FEX_INTEROP_DLL_REL =
+        "MelonLoader/Dependencies/Il2CppAssemblyGenerator/Il2CppAssemblyGenerator.dll"
+    internal const val FEX_INTEROP_SIZE = 49152L
+    internal const val FEX_INTEROP_STOCK_SHA256 =
+        "6ae4d6519c1496db4d2108042f9c8d2265f5ff2cd3408a3e692b01303f56366b"
+    internal const val FEX_INTEROP_PATCHED_SHA256 =
+        "9652c951d1a4a659fd96ce0d37987927618fb8d9120205c7591f765d77c8c73c"
 
     /**
      * Resolves the game's installed directory on disk across Steam, GOG, Epic, Amazon, and Local games.
@@ -133,7 +148,7 @@ object AccessibilityModInstaller {
         val cacheDir = File(context.cacheDir, "voxdeck-mods/${recipe.id}").apply { mkdirs() }
         val trackedPaths = LinkedHashSet<String>()
         val prefixTrackedPaths = LinkedHashSet<String>()
-        val winePrefix = if (recipe.loader == ModLoaderType.LOVELY) {
+        val winePrefix = if (recipe.loader == ModLoaderType.LOVELY || recipe.wineIcu != null) {
             resolveWinePrefix(context, libraryItem, gameDir) ?: return@withContext Result.failure(
                 IllegalStateException(
                     "Could not find the Wine prefix for ${recipe.gameName}. Launch the game once, then try again.",
@@ -197,6 +212,54 @@ object AccessibilityModInstaller {
                 }
             }
 
+            // 1b. Seed a pinned portable .NET runtime when the loader needs one (MelonLoader hostfxr).
+            recipe.dotnetRuntime?.let { runtime ->
+                onProgress("Installing .NET ${runtime.version} runtime")
+                val runtimeZip = File(cacheDir, "dotnet-runtime-${runtime.version}-win-x64.zip")
+                if (!isPinnedFileVerified(runtimeZip, runtime.sha256)) {
+                    downloadFile(runtime.url, runtimeZip)
+                }
+                trackedPaths += installPinnedDotnetRuntime(runtime, gameDir, runtimeZip)
+            }
+
+            // 1c. Seed pinned ICU DLLs into the Wine prefix (Wine's icu.dll forwards to icuuc68/icuin68).
+            recipe.wineIcu?.let { icu ->
+                onProgress("Installing ICU ${icu.version} DLLs into the Wine prefix")
+                val icuArchive = File(cacheDir, "icu-${icu.version}-x86_64.tar.xz")
+                if (!isPinnedFileVerified(icuArchive, icu.sha256)) {
+                    downloadFile(icu.url, icuArchive)
+                }
+                prefixTrackedPaths += installPinnedWineIcu(icu, requireNotNull(winePrefix), icuArchive)
+            }
+
+            // 1d. Pre-seed a pinned Cpp2IL build so MelonLoader skips its old release download.
+            recipe.cpp2il?.let { dumper ->
+                onProgress("Installing pinned Cpp2IL ${dumper.dumperVersion} dumper")
+                val dumperZip = File(cacheDir, "cpp2il-${dumper.dumperVersion}-win-x64.zip")
+                if (!isPinnedFileVerified(dumperZip, dumper.sha256)) {
+                    downloadFile(dumper.url, dumperZip)
+                }
+                val pluginDll = File(cacheDir, "Cpp2IL.Plugin.StrippedCodeRegSupport.dll")
+                if (!isPinnedFileVerified(pluginDll, dumper.pluginSha256)) {
+                    downloadFile(dumper.pluginUrl, pluginDll)
+                }
+                trackedPaths += installPinnedCpp2Il(dumper, gameDir, dumperZip, pluginDll)
+            }
+
+            // 1e. On FEX/ARM64EC, replace MelonLoader's Il2CppAssemblyGenerator.dll with our
+            // source-built sequential-write copy so Il2CppInterop's Pass90 does not start a burst
+            // of Wine worker threads in Parallel.ForEach. Other containers keep the stock file.
+            if (recipe.fexSequentialInterop) {
+                val container = if (ContainerUtils.hasContainer(context, libraryItem.appId)) {
+                    runCatching { ContainerUtils.getContainer(context, libraryItem.appId) }.getOrNull()
+                } else {
+                    null
+                }
+                if (installFexSequentialInterop(context, gameDir, container)) {
+                    trackedPaths += FEX_INTEROP_DLL_REL
+                }
+            }
+
             // 2. Download & stage any prerequisite extra repos (e.g., BaseMod for Slay the Spire)
             for (extra in recipe.extraRepos) {
                 val extraAsset = fetchLatestAsset(extra.repo, extra.assetPattern)
@@ -220,9 +283,14 @@ object AccessibilityModInstaller {
             val stagedMod = stageDownloadedPayload(modArchive, modDest.dir, modDest.trackRoot)
             if (modDest.inWinePrefix) prefixTrackedPaths += stagedMod else trackedPaths += stagedMod
 
-            // 4. Patch any bundled nvdaControllerClient32/64.dll or Tolk.dll with VoxDeck's bridge DLLs
+            // 4. Patch any bundled nvdaControllerClient32/64.dll or Tolk.dll with VoxDeck's bridge DLLs,
+            // including speech folders such as Mods/TolkLibs that the mod fills on first launch.
             onProgress("Patching speech bridge DLLs")
-            AudiogameInstaller.patchBundledSpeechDlls(context, gameDir)
+            val patchedSpeechDlls = patchRecipeSpeechDlls(context, recipe, gameDir)
+            Timber.i(
+                "[VoxDeckMods] Prepared %d speech bridge DLL(s) for %s in %s",
+                patchedSpeechDlls, recipe.id, gameDir.absolutePath,
+            )
 
             // 5. Apply Wine DLL overrides (e.g., version=n,b or winhttp=n,b) to the game's container if present
             if (recipe.wineDllOverrides.isNotBlank()) {
@@ -249,6 +317,33 @@ object AccessibilityModInstaller {
             Timber.e(e, "[VoxDeckMods] Failed to install %s for %s", recipe.modName, recipe.gameName)
             Result.failure(e)
         }
+    }
+
+    /**
+     * Replaces bundled speech DLLs in the game folder and prepares speech DLL folders that the
+     * mod fills at runtime (for example Super Auto Pets' Mods/TolkLibs). Existing originals stay
+     * beside the bridge as `.voxdeck.orig`. Throws on any failure so a mod install cannot report
+     * success while a stock speech DLL remains.
+     */
+    internal fun patchRecipeSpeechDlls(
+        context: Context,
+        recipe: AccessibilityModRecipe,
+        gameDir: File,
+    ): Int {
+        var patched = AudiogameInstaller.patchBundledSpeechDlls(
+            context = context,
+            gameDir = gameDir,
+            throwOnFailure = true,
+        )
+        val root = runCatching { gameDir.canonicalFile }.getOrElse { gameDir.absoluteFile }
+        for (relative in recipe.bundledSpeechDirs) {
+            val dir = runCatching { File(root, relative).canonicalFile }.getOrElse { File(root, relative).absoluteFile }
+            if (dir == root || !dir.path.startsWith(root.path + File.separator)) {
+                throw IllegalStateException("Speech DLL folder escapes the game folder: $relative")
+            }
+            patched += AudiogameInstaller.ensureBundledSpeechDlls(context, dir)
+        }
+        return patched
     }
 
     /**
@@ -585,6 +680,252 @@ object AccessibilityModInstaller {
         }
         pruneEmptyDirectories(dir, stopAt)
     }
+
+    internal fun dotnetRuntimeDestination(gameDir: File): File =
+        File(gameDir, "MelonLoader/Dependencies/dotnet")
+
+    internal fun isPinnedFileVerified(file: File, expectedSha256: String): Boolean =
+        file.isFile && expectedSha256.isNotBlank() &&
+            AgmWinetricks.sha256Hex(file).equals(expectedSha256.trim(), ignoreCase = true)
+
+    /**
+     * Verifies a downloaded portable .NET runtime against its pinned SHA-256 and extracts it
+     * into MelonLoader/Dependencies/dotnet, where MelonLoader 0.7.5 searches for hostfxr.dll.
+     */
+    internal fun installPinnedDotnetRuntime(
+        runtime: PinnedDotnetRuntime,
+        gameDir: File,
+        runtimeZip: File,
+    ): List<String> {
+        if (!isPinnedFileVerified(runtimeZip, runtime.sha256)) {
+            throw IllegalStateException(
+                ".NET ${runtime.version} runtime download did not match its pinned SHA-256",
+            )
+        }
+        val dest = dotnetRuntimeDestination(gameDir)
+        val extracted = extractZipTracking(runtimeZip, dest, gameDir)
+        val hasHostFxr = dest.walkTopDown().any {
+            it.isFile && it.name.equals("hostfxr.dll", ignoreCase = true)
+        }
+        if (!hasHostFxr) {
+            throw IllegalStateException(".NET ${runtime.version} runtime package has no hostfxr.dll")
+        }
+        return extracted
+    }
+
+    internal fun wineSystem32Dir(winePrefix: File): File =
+        File(winePrefix, "drive_c/windows/system32")
+
+    /**
+     * Verifies a downloaded ICU 6.8.2 x86_64 tarball against its pinned SHA-256 and copies
+     * icuuc68.dll, icuin68.dll and icudt68.dll into the Wine prefix's system32 folder, where
+     * Wine's icu.dll forwarders look for them.
+     */
+    internal fun installPinnedWineIcu(
+        icu: PinnedWineIcu,
+        winePrefix: File,
+        icuArchive: File,
+    ): List<String> {
+        if (!isPinnedFileVerified(icuArchive, icu.sha256)) {
+            throw IllegalStateException(
+                "ICU ${icu.version} DLL download did not match its pinned SHA-256",
+            )
+        }
+        val required = listOf("icudt68.dll", "icuin68.dll", "icuuc68.dll")
+        val stage = File(icuArchive.parentFile, ".icu-stage-${System.nanoTime()}").apply { mkdirs() }
+        try {
+            val found = HashSet<String>()
+            XZCompressorInputStream(BufferedInputStream(icuArchive.inputStream())).use { xz ->
+                TarArchiveInputStream(xz).use { tar ->
+                    var entry = tar.nextEntry
+                    while (entry != null) {
+                        val name = entry.name.removePrefix("./")
+                        if (entry.isFile && required.contains(name)) {
+                            FileOutputStream(File(stage, name)).use { out -> tar.copyTo(out) }
+                            found.add(name)
+                        }
+                        entry = tar.nextEntry
+                    }
+                }
+            }
+            val missing = required.filterNot { found.contains(it) }
+            if (missing.isNotEmpty()) {
+                throw IllegalStateException("ICU ${icu.version} archive is missing ${missing.joinToString()}")
+            }
+            val destDir = wineSystem32Dir(winePrefix)
+            destDir.mkdirs()
+            val rootPath = winePrefix.canonicalFile.toPath()
+            return required.map { name ->
+                File(stage, name).copyTo(File(destDir, name), overwrite = true)
+                rootPath.relativize(File(destDir, name).canonicalFile.toPath())
+                    .toString().replace('\\', '/')
+            }
+        } finally {
+            stage.deleteRecursively()
+        }
+    }
+
+    internal fun cpp2ilGeneratorDir(gameDir: File): File =
+        File(gameDir, "MelonLoader/Dependencies/Il2CppAssemblyGenerator")
+
+    internal fun cpp2ilConfigFile(gameDir: File): File =
+        File(cpp2ilGeneratorDir(gameDir), "Config.cfg")
+
+    /**
+     * Verifies a pinned Cpp2IL build and plugin, extracts Cpp2IL.exe into MelonLoader's
+     * Il2CppAssemblyGenerator folder, adds the StrippedCodeRegSupport plugin, and writes a
+     * matching Config.cfg so MelonLoader 0.7.5 treats Cpp2IL as already up to date.
+     */
+    internal fun installPinnedCpp2Il(
+        dumper: PinnedCpp2Il,
+        gameDir: File,
+        dumperZip: File,
+        pluginDll: File,
+    ): List<String> {
+        if (!isPinnedFileVerified(dumperZip, dumper.sha256)) {
+            throw IllegalStateException(
+                "Cpp2IL ${dumper.dumperVersion} download did not match its pinned SHA-256",
+            )
+        }
+        if (!isPinnedFileVerified(pluginDll, dumper.pluginSha256)) {
+            throw IllegalStateException(
+                "Cpp2IL StrippedCodeRegSupport plugin did not match its pinned SHA-256",
+            )
+        }
+        val genDir = cpp2ilGeneratorDir(gameDir)
+        val cpp2ilDir = File(genDir, "Cpp2IL")
+        val tracked = LinkedHashSet<String>()
+        tracked += extractZipTracking(dumperZip, cpp2ilDir, gameDir)
+        if (!File(cpp2ilDir, "Cpp2IL.exe").isFile) {
+            throw IllegalStateException("Cpp2IL ${dumper.dumperVersion} package has no Cpp2IL.exe")
+        }
+        val pluginDest = File(cpp2ilDir, "Plugins/Cpp2IL.Plugin.StrippedCodeRegSupport.dll")
+        pluginDest.parentFile?.mkdirs()
+        pluginDll.copyTo(pluginDest, overwrite = true)
+        tracked += manifestRelativePath(gameDir, pluginDest)
+        val configFile = cpp2ilConfigFile(gameDir)
+        configFile.parentFile?.mkdirs()
+        val existingConfig = if (configFile.isFile) configFile.readText() else null
+        configFile.writeText(cpp2ilConfigText(existingConfig, dumper.dumperVersion))
+        tracked += manifestRelativePath(gameDir, configFile)
+        return tracked.toList()
+    }
+
+    internal fun isFexArm64EcContainer(container: Container?): Boolean =
+        container?.wineVersion?.contains("arm64ec", ignoreCase = true) == true
+
+    private fun sha256Hex(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    /**
+     * On FEX/ARM64EC containers, replaces MelonLoader 0.7.5's Il2CppAssemblyGenerator.dll with
+     * VoxDeck's source-built copy that sets GeneratorOptions.Parallel=false so Pass90 writes
+     * generated interop assemblies sequentially instead of using Parallel.ForEach. Other
+     * containers keep MelonLoader's stock DLL. Verifies size and SHA-256 before and after copy.
+     */
+    internal fun installFexSequentialInterop(
+        context: Context,
+        gameDir: File,
+        container: Container?,
+    ): Boolean {
+        if (!isFexArm64EcContainer(container)) return false
+        val assetBytes = context.assets.open(FEX_INTEROP_ASSET).use { it.readBytes() }
+        return replaceFexInteropFile(
+            target = File(gameDir, FEX_INTEROP_DLL_REL),
+            assetBytes = assetBytes,
+        )
+    }
+
+    internal fun replaceFexInteropFile(
+        target: File,
+        assetBytes: ByteArray,
+        expectedAssetSize: Long = FEX_INTEROP_SIZE,
+        expectedAssetSha256: String = FEX_INTEROP_PATCHED_SHA256,
+        acceptedStockSize: Long = FEX_INTEROP_SIZE,
+        acceptedStockSha256: String = FEX_INTEROP_STOCK_SHA256,
+    ): Boolean {
+        val assetHash = sha256Hex(assetBytes)
+        if (assetBytes.size.toLong() != expectedAssetSize ||
+            !assetHash.equals(expectedAssetSha256, ignoreCase = true)
+        ) {
+            throw IllegalStateException(
+                "Bundled FEX Il2CppAssemblyGenerator.dll failed verification " +
+                    "(${assetBytes.size} bytes, sha256=$assetHash)",
+            )
+        }
+        if (!target.isFile) {
+            throw IllegalStateException(
+                "MelonLoader's Il2CppAssemblyGenerator.dll is missing at ${target.absolutePath}",
+            )
+        }
+        val currentBytes = target.readBytes()
+        val currentHash = sha256Hex(currentBytes)
+        if (currentBytes.size.toLong() == expectedAssetSize &&
+            currentHash.equals(expectedAssetSha256, ignoreCase = true)
+        ) {
+            Timber.i(
+                "[VoxDeckMods] FEX sequential Il2CppAssemblyGenerator.dll already installed at %s (%d bytes, sha256=%s)",
+                target.absolutePath, currentBytes.size, currentHash,
+            )
+            return false
+        }
+        if (currentBytes.size.toLong() != acceptedStockSize ||
+            !currentHash.equals(acceptedStockSha256, ignoreCase = true)
+        ) {
+            throw IllegalStateException(
+                "Unexpected MelonLoader Il2CppAssemblyGenerator.dll at ${target.absolutePath} " +
+                    "(${currentBytes.size} bytes, sha256=$currentHash); expected MelonLoader 0.7.5 stock " +
+                    "or the VoxDeck FEX patch",
+            )
+        }
+        val temp = File(target.parentFile, ".Il2CppAssemblyGenerator.dll.voxdeck.tmp")
+        try {
+            temp.writeBytes(assetBytes)
+            if (!temp.renameTo(target)) target.writeBytes(assetBytes)
+        } finally {
+            temp.delete()
+        }
+        val installedBytes = target.readBytes()
+        val installedHash = sha256Hex(installedBytes)
+        if (installedBytes.size.toLong() != expectedAssetSize ||
+            !installedHash.equals(expectedAssetSha256, ignoreCase = true)
+        ) {
+            throw IllegalStateException(
+                "FEX Il2CppAssemblyGenerator.dll verification failed after copy " +
+                    "(${installedBytes.size} bytes, sha256=$installedHash)",
+            )
+        }
+        Timber.i(
+            "[VoxDeckMods] Installed FEX sequential Il2CppAssemblyGenerator.dll at %s (%d bytes, sha256=%s)",
+            target.absolutePath, installedBytes.size, installedHash,
+        )
+        return true
+    }
+
+    private fun cpp2ilConfigText(existing: String?, dumperVersion: String): String {
+        if (existing != null) {
+            val dumperLine = Regex("""(?m)^[ \t]*"?DumperVersion"?[ \t]*=.*$""")
+            val scrsLine = Regex("""(?m)^[ \t]*"?DumperSCRSVersion"?[ \t]*=.*$""")
+            if (dumperLine.containsMatchIn(existing) && scrsLine.containsMatchIn(existing)) {
+                return existing
+                    .replace(dumperLine, "DumperVersion = \"$dumperVersion\"")
+                    .replace(scrsLine, "DumperSCRSVersion = \"$dumperVersion\"")
+            }
+        }
+        return buildString {
+            appendLine("[Il2CppAssemblyGenerator]")
+            appendLine("GameAssemblyHash = \"\"")
+            appendLine("DeobfuscationRegex = \"\"")
+            appendLine("UnityVersion = \"0.0.0.0\"")
+            appendLine("DumperVersion = \"$dumperVersion\"")
+            appendLine("DumperSCRSVersion = \"$dumperVersion\"")
+            appendLine("OldFiles = []")
+        }
+    }
+
+    private fun manifestRelativePath(manifestRoot: File, file: File): String =
+        manifestRoot.canonicalFile.toPath().relativize(file.canonicalFile.toPath())
+            .toString().replace('\\', '/')
 
     private fun stageDownloadedPayload(payload: File, destDir: File, manifestRoot: File): List<String> {
         val lower = payload.name.lowercase()

@@ -850,10 +850,11 @@ object AudiogameInstaller {
     }
 
     /**
-     * Finds bundled accessible_output2 library folders under a Wine prefix. Those libraries load
-     * nvdaControllerClient beside the Python package instead of from system32. The Windows and
-     * VoxDeck folders are skipped so only application files are considered. When [budget] is
-     * supplied the walk stops as soon as its deadline or directory limit is reached.
+     * Finds bundled speech library folders under a Wine prefix: accessible_output2 packages and
+     * TolkLibs folders that mods such as Super Auto Pets Accessibility extract on first launch.
+     * Those libraries load nvdaControllerClient/Tolk beside themselves instead of from system32.
+     * The Windows and VoxDeck folders are skipped so only application files are considered. When
+     * [budget] is supplied the walk stops as soon as its deadline or directory limit is reached.
      */
     internal fun findAccessibleOutput2Dirs(
         driveC: File,
@@ -874,7 +875,9 @@ object AudiogameInstaller {
             for (child in children.sortedBy { it.name.lowercase() }) {
                 if (budget?.exhausted() == true) return false
                 if (!child.isDirectory) continue
-                if (child.name.equals("accessible_output2", ignoreCase = true)) {
+                if (child.name.equals("accessible_output2", ignoreCase = true) ||
+                    child.name.equals("TolkLibs", ignoreCase = true)
+                ) {
                     found.add(child)
                     continue
                 }
@@ -940,6 +943,7 @@ object AudiogameInstaller {
         context: Context,
         gameDir: File,
         shouldStop: () -> Boolean = { false },
+        throwOnFailure: Boolean = false,
     ): Int {
         var patched = 0
         for (file in gameDir.walkTopDown().maxDepth(6).filter { it.isFile }) {
@@ -977,9 +981,69 @@ object AudiogameInstaller {
                 Timber.i("[VoxDeckAGM] Patched %s with %s", file.absolutePath, assetPath)
             } catch (e: Exception) {
                 Timber.w(e, "[VoxDeckAGM] Could not patch speech DLL %s", file.absolutePath)
+                if (throwOnFailure) {
+                    throw IllegalStateException("Could not patch speech DLL ${file.absolutePath}: ${e.message}", e)
+                }
             }
         }
         return patched
+    }
+
+    /**
+     * Writes VoxDeck's speech bridge DLLs into a speech folder that a mod fills at runtime, such as
+     * Mods/TolkLibs. Existing stock DLLs are replaced with the original kept beside them as
+     * `<name>.voxdeck.orig`. Missing files are written too: SuperAutoAccessibility only extracts
+     * an embedded stock DLL when it is absent, so pre-seeding makes it load the bridge instead.
+     * Throws if a file cannot be written, so the caller cannot report a silent partial patch.
+     */
+    internal fun ensureBundledSpeechDlls(
+        context: Context,
+        speechDir: File,
+        is64Bit: Boolean = true,
+    ): Int {
+        if (!speechDir.isDirectory && !speechDir.mkdirs()) {
+            throw IllegalStateException("Could not create speech DLL folder ${speechDir.absolutePath}")
+        }
+        val archRoot = if (is64Bit) "$SPEECH_ASSET_ROOT/x64" else "$SPEECH_ASSET_ROOT/x86"
+        val targets = if (is64Bit) {
+            listOf(
+                "nvdaControllerClient64.dll" to "$archRoot/nvdaControllerClient64.dll",
+                "Tolk.dll" to "$archRoot/Tolk.dll",
+            )
+        } else {
+            listOf(
+                "nvdaControllerClient32.dll" to "$archRoot/nvdaControllerClient32.dll",
+                "Tolk.dll" to "$archRoot/Tolk.dll",
+            )
+        }
+        var updated = 0
+        for ((name, assetPath) in targets) {
+            val bytes = context.assets.open(assetPath).use { it.readBytes() }
+            val target = File(speechDir, name)
+            val matches = target.isFile && target.length() == bytes.size.toLong() &&
+                runCatching { target.readBytes().contentEquals(bytes) }.getOrDefault(false)
+            if (matches) continue
+            val backup = File(speechDir, "${target.name}.voxdeck.orig")
+            if (target.isFile && !backup.exists()) {
+                target.copyTo(backup, overwrite = false)
+            }
+            val temp = File(speechDir, ".${target.name}.voxdeck.tmp")
+            try {
+                temp.writeBytes(bytes)
+                if (!temp.renameTo(target)) target.writeBytes(bytes)
+            } finally {
+                temp.delete()
+            }
+            if (!target.isFile || target.length() != bytes.size.toLong() ||
+                !target.readBytes().contentEquals(bytes)) {
+                throw IllegalStateException(
+                    "Speech bridge DLL $assetPath was not written to ${target.absolutePath}",
+                )
+            }
+            updated++
+            Timber.i("[VoxDeckAGM] Prepared %s with %s", target.absolutePath, assetPath)
+        }
+        return updated
     }
 
     /**

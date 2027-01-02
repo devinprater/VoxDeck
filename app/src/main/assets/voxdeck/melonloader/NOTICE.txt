@@ -1,0 +1,11 @@
+MelonLoader
+Copyright 2020 - 2022 Lava Gang
+
+This product contains software (https://github.com/LavaGang/MelonLoader) developed
+by Lava Gang, licensed under the Apache-2.0 license.
+
+The bundled file fex-sequential/Il2CppAssemblyGenerator.dll is a modified build of
+MelonLoader v0.7.5 (commit 6accb4e133bb6d06169b39148ac1e9c89f109ef6). The change
+sets GeneratorOptions.Parallel = false so Il2CppInterop writes generated assemblies
+sequentially on FEX/ARM64EC. The patch and rebuild script are in
+tools/melonloader/ in the VoxDeck source repository.
