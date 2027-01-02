@@ -1281,7 +1281,11 @@ abstract class BaseAppScreen {
                                 if (!forced.isNullOrEmpty()) {
                                     val container = ContainerUtils.getOrCreateContainer(context, appId)
                                     val currentData = ContainerUtils.toContainerData(container)
-                                    val updatedData = ContainerUtils.applyBestConfigMapToContainerData(currentData, forced)
+                                    val updatedData = ContainerUtils.applyBestConfigMapToContainerData(
+                                        currentData,
+                                        forced,
+                                        preserveDxvkChoice = false,
+                                    )
                                     ContainerUtils.applyToContainer(context, container, updatedData)
                                     SessionReport.markConfigApplied(container, "imported")
                                     SnackbarManager.show(context.getString(R.string.best_config_applied_with_defaults))
@@ -1307,7 +1311,11 @@ abstract class BaseAppScreen {
                 withContext(Dispatchers.IO) {
                     val container = ContainerUtils.getOrCreateContainer(context, appId)
                     val currentData = ContainerUtils.toContainerData(container)
-                    val updatedData = ContainerUtils.applyBestConfigMapToContainerData(currentData, parsedConfig)
+                    val updatedData = ContainerUtils.applyBestConfigMapToContainerData(
+                        currentData,
+                        parsedConfig,
+                        preserveDxvkChoice = false,
+                    )
                     ContainerUtils.applyToContainer(context, container, updatedData)
                     SessionReport.markConfigApplied(container, "imported")
                 }

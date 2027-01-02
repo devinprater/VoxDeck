@@ -197,7 +197,11 @@ object SupportSuggestionApplier {
         beforeSave: () -> Unit,
         source: String,
     ): Result {
-        val updated = ContainerUtils.applyBestConfigMapToContainerData(live, updatesFor(live, edits))
+        val updated = ContainerUtils.applyBestConfigMapToContainerData(
+            live,
+            updatesFor(live, edits),
+            preserveDxvkChoice = false,
+        )
         if (edits.any { it.key.substringBefore('.') in COMPONENT_KEYS }) {
             ensureComponents(context, updated, onProgress)?.let { return it }
         }

@@ -159,7 +159,11 @@ object ContainerConfigTransfer {
 
                                 val container = ContainerUtils.getOrCreateContainer(context, appId)
                                 val currentData = ContainerUtils.toContainerData(container)
-                                val updatedData = ContainerUtils.applyBestConfigMapToContainerData(currentData, forced)
+                                val updatedData = ContainerUtils.applyBestConfigMapToContainerData(
+                                    currentData,
+                                    forced,
+                                    preserveDxvkChoice = false,
+                                )
                                 ContainerUtils.applyToContainer(context, container, updatedData)
                                 SnackbarManager.show(context.getString(R.string.best_config_applied_with_defaults))
                             } catch (e: Exception) {
@@ -218,7 +222,11 @@ object ContainerConfigTransfer {
             withContext(Dispatchers.IO) {
                 val container = ContainerUtils.getOrCreateContainer(context, appId)
                 val currentData = ContainerUtils.toContainerData(container)
-                val updatedData = ContainerUtils.applyBestConfigMapToContainerData(currentData, bestConfigMap)
+                val updatedData = ContainerUtils.applyBestConfigMapToContainerData(
+                    currentData,
+                    bestConfigMap,
+                    preserveDxvkChoice = false,
+                )
                 ContainerUtils.applyToContainer(context, container, updatedData)
                 SessionReport.markConfigApplied(container, "imported")
             }

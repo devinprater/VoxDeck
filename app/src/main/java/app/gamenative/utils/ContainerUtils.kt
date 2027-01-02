@@ -643,9 +643,44 @@ object ContainerUtils {
     private fun isHtml5Variant(variant: String): Boolean =
         variant.equals(Container.CONTAINER_VARIANT_HTML5, ignoreCase = true)
 
-    fun applyBestConfigMapToContainerData(containerData: ContainerData, bestConfigMap: Map<String, Any?>): ContainerData {
+    fun applyBestConfigMapToContainerData(
+        containerData: ContainerData,
+        bestConfigMap: Map<String, Any?>,
+        preserveDxvkChoice: Boolean = true,
+    ): ContainerData {
+        // A profile fills the DXVK default only when the container has no explicit version.
+        // Keep the container's wrapper and full DXVK config when the profile asks for a
+        // different version (or wrapper), so a user-picked version survives every profile apply.
+        val currentDxvkVersion = KeyValueSet(containerData.dxwrapperConfig).get("version").trim()
+        val currentDxvkWrapper = containerData.dxwrapper.trim()
+        val incomingDxvkWrapper = (bestConfigMap["dxwrapper"] as? String).orEmpty().trim()
+        val incomingDxvkVersion = (bestConfigMap["dxwrapperConfig"] as? String)
+            .let { KeyValueSet(it.orEmpty()).get("version") }
+            .trim()
+        val profileSetsDxvk = bestConfigMap.containsKey("dxwrapper") ||
+            bestConfigMap.containsKey("dxwrapperConfig")
+        val dxvkDiffers = incomingDxvkVersion.isEmpty() ||
+            !currentDxvkVersion.equals(incomingDxvkVersion, ignoreCase = true) ||
+            (incomingDxvkWrapper.isNotEmpty() &&
+                !currentDxvkWrapper.equals(incomingDxvkWrapper, ignoreCase = true))
+        val keepCurrentDxvk = preserveDxvkChoice &&
+            currentDxvkVersion.isNotEmpty() &&
+            profileSetsDxvk &&
+            dxvkDiffers
+        if (keepCurrentDxvk) {
+            Timber.tag("ContainerUtils").i(
+                "Keeping container DXVK %s (%s); profile requested %s (%s)",
+                currentDxvkVersion,
+                currentDxvkWrapper,
+                incomingDxvkVersion,
+                incomingDxvkWrapper,
+            )
+        }
         var updatedData = containerData
         bestConfigMap.forEach { (key, value) ->
+            if (keepCurrentDxvk && (key == "dxwrapper" || key == "dxwrapperConfig")) {
+                return@forEach
+            }
             updatedData = when (key) {
                 "executablePath" -> value?.let { updatedData.copy(executablePath = it as? String ?: updatedData.executablePath) }
                     ?: updatedData
@@ -1020,6 +1055,21 @@ object ContainerUtils {
             .getOrDefault(Container.RUNTIME_WINE)
     }
 
+    /**
+     * DXVK wrapper and config for a newly created container: the wrapper id [Container.DEFAULT_DXWRAPPER]
+     * and the config from the GPU defaults that [setContainerDefaults] writes to [DefaultVersion]
+     * (Mali: version async-1.10.3, async 1, asyncCache 0). Does not read PrefManager, so a driver
+     * picked for another container cannot leak into a new container.
+     */
+    internal fun defaultDxvkForNewContainer(): Pair<String, String> {
+        val config = KeyValueSet(Container.DEFAULT_DXWRAPPERCONFIG)
+            .put("version", DefaultVersion.DXVK)
+            .put("async", DefaultVersion.ASYNC)
+            .put("asyncCache", DefaultVersion.ASYNC_CACHE)
+            .put("vkd3dVersion", DefaultVersion.VKD3D)
+        return Container.DEFAULT_DXWRAPPER to config.toString()
+    }
+
     private fun createNewContainer(
         context: Context,
         appId: String,
@@ -1134,11 +1184,14 @@ object ContainerUtils {
         }
         Timber.d("Prepared container drives: $drives")
 
-        // Prepare container data with default DX wrapper to start
+        // Prepare container data with the GPU's default DX wrapper and DXVK config. Do not copy
+        // PrefManager.dxWrapper / dxWrapperConfig: they can hold a driver picked for another
+        // container, which must not become the default for a new container.
+        val (gpuDefaultDxWrapper, gpuDefaultDxWrapperConfig) = defaultDxvkForNewContainer()
         val initialDxWrapper = if (customConfig?.dxwrapper != null) {
             customConfig.dxwrapper
         } else {
-            PrefManager.dxWrapper // Use default until we get the real version
+            gpuDefaultDxWrapper
         }
 
         // Set up data for container creation
@@ -1271,7 +1324,7 @@ object ContainerUtils {
                 displayServer = PrefManager.displayServer,
                 sfCompatMode = PrefManager.sfCompatMode,
                 dxwrapper = initialDxWrapper,
-                dxwrapperConfig = PrefManager.dxWrapperConfig,
+                dxwrapperConfig = gpuDefaultDxWrapperConfig,
                 audioDriver = PrefManager.audioDriver,
                 pulseaudioLowLatency = PrefManager.pulseaudioLowLatency,
                 micEnabled = PrefManager.micEnabled,

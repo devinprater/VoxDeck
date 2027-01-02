@@ -23,3 +23,5 @@
 - Audiogame Manager installer launches now fall back to the normal installer when a silent install did not install the game, so Wine Access can read and complete the setup wizard. Working silent installs are unchanged.
 - Container settings now has a "Use Wine Access" switch next to "Report to games as". It is on by default for every container. Turning it off stops the explicit Wine Access launch in X11, Gamescope and installer setup launches.
 - Wine Access startup now gets `VOXDECK_SPEECH_PORT`, `VOXDECK_SPEECH_TOKEN` and `WINEDLLOVERRIDES` explicitly, waits for the live speech bridge port before launch, and writes `drive_c/voxdeck/wine-access/startup.log` in the prefix with the bridge state, exit code and any error output.
+- New Mali containers now default to DXVK `async-1.10.3` instead of 3.2.1, and newer DXVK builds stay in the dropdown as optional picks.
+- Device-profile applies now keep a container's existing DXVK wrapper and version. A profile fills the DXVK default only when the container has no DXVK version yet, so a user-picked version such as `async-1.10.3` is no longer replaced by `3.2.1-gn2-1` on app update or a manual profile apply.
